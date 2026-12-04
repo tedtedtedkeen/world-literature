@@ -2,9 +2,12 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 
+// GitHub Pages: сайт живёт по адресу tedtedtedkeen.github.io/world-literature/
 export default defineConfig({
+  site: 'https://tedtedtedkeen.github.io',
+  base: '/world-literature',
   integrations: [mdx()],
   redirects: {
-    '/': '/geroi-i-legendy',
+    '/': '/world-literature/geroi-i-legendy', // в редиректах base не подставляется сам
   },
 });

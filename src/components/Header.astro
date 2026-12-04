@@ -9,7 +9,7 @@ const { epochNum, epochTitle, worksCount } = Astro.props;
 
 <header class="header" data-header>
   <div class="header__inner">
-    <a class="header__brand" href="/">
+    <a class="header__brand" href={import.meta.env.BASE_URL}>
       <span class="header__mark" aria-hidden="true"></span>
       <span>Литература:<span class="serif-i"> от и до</span></span>
     </a>

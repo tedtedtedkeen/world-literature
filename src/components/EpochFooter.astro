@@ -7,7 +7,7 @@ interface Props {
 const { next } = Astro.props;
 ---
 
-<a class="next" href={`/${next.slug}`} data-next>
+<a class="next" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/${next.slug}`} data-next>
   <div class="grid next__grid">
     <span class="next__label meta">Следующий раздел · {next.num} / 09</span>
     <span class="next__period meta">{next.period}</span>
