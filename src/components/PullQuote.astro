@@ -1,0 +1,49 @@
+---
+// Большая мысль, которая «проявляется» по словам при прокрутке.
+interface Props {
+  text: string;
+  accentWords?: string[];
+}
+const { text, accentWords = [] } = Astro.props;
+const words = text.split(/\s+/);
+const clean = (w: string) => w.replace(/[.,:;!?—«»"“”]/g, '').toLowerCase();
+const accents = accentWords.map((w) => w.toLowerCase());
+---
+
+<section class="pull flow-band" data-pull>
+  <p class="pull__text grid">
+    <span class="pull__inner">
+      {words.map((w) => (
+        <span class={`pull__w ${accents.includes(clean(w)) ? 'is-accent' : ''}`} data-pull-word>{w} </span>
+      ))}
+    </span>
+  </p>
+</section>
+
+<style>
+  .pull {
+    background: var(--paper-2);
+  }
+  .pull__text { margin: 0; }
+  .pull__inner {
+    grid-column: 2 / span 10;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(28px, 2.8vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+  .pull__w.is-accent {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    color: var(--accent);
+    font-size: 1.12em;
+  }
+  html.js-motion .pull__w { opacity: 0.14; }
+
+  @media (max-width: 760px) { .pull__inner { grid-column: 1 / -1; } }
+</style>

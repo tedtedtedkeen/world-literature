@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import WorksDrawer from '../components/WorksDrawer.astro';
+import Contents from '../components/Contents.astro';
+import EpochFooter from '../components/EpochFooter.astro';
+import Enheduana from '../content/heroes/enheduana.mdx';
+import Gilgamesh from '../content/heroes/gilgamesh.mdx';
+import { epochs } from '../data/epochs';
+import { heroesWorks, heroesWorksCount } from '../data/works-heroes';
+
+const epoch = epochs[0];
+const next = epochs[1];
+const marqueeItems = heroesWorks.flatMap((g) => g.works.map((w) => w.title));
+---
+
+<Base title={`${epoch.title} — Литература: от и до`} epoch="heroes">
+  <span id="top"></span>
+  <Header epochNum={epoch.num} epochTitle={epoch.title} worksCount={heroesWorksCount} />
+  <WorksDrawer epochTitle={epoch.title} groups={heroesWorks} count={heroesWorksCount} />
+
+  <main>
+    <Hero period={epoch.period} />
+    <Contents groups={heroesWorks} />
+    <Marquee items={marqueeItems} />
+
+    <article>
+      <Enheduana />
+      <Gilgamesh />
+    </article>
+
+  </main>
+
+  <EpochFooter next={next} />
+
+  <script>
+    import '../scripts/motion';
+  </script>
+</Base>

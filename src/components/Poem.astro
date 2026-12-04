@@ -1,0 +1,83 @@
+---
+// Стихотворный фрагмент. Строфы разделяются пустой строкой,
+// «<...>» превращается в орнамент пропуска.
+interface Props {
+  text: string;
+  title?: string;
+  tone?: 'paper' | 'night';
+}
+const { text, title } = Astro.props; // tone больше не влияет: стихи всегда на бумаге, без цветной подложки
+
+const stanzas = text
+  .trim()
+  .split(/\n\s*\n/)
+  .map((s) => s.split('\n').map((l) => l.trim()).filter(Boolean));
+---
+
+<section class="poem flow-inset">
+  <div class="grid">
+    {title && <p class="poem__title meta">{title}</p>}
+    <div class="poem__body">
+      {stanzas.map((lines) =>
+        lines.length === 1 && lines[0] === '<...>' ? (
+          <div class="poem__gap" aria-label="пропуск">
+            <span /><span /><span />
+          </div>
+        ) : (
+          <div class="poem__stanza">
+            {lines.map((line) =>
+              line === '<...>' ? (
+                <span class="poem__line poem__gap poem__gap--inline" aria-label="пропуск"><span /><span /><span /></span>
+              ) : (
+                <span class="poem__line" data-poem-line>{line}</span>
+              )
+            )}
+          </div>
+        )
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .poem__title {
+    grid-column: 2 / span 2;
+    margin: 0.6em 0 0;
+    color: var(--accent);
+    align-self: start;
+    position: sticky;
+    top: 96px;
+  }
+  .poem__body {
+    grid-column: 4 / span 7;
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(21px, 1.5vw, 26px);
+    line-height: 1.4;
+  }
+  .poem__stanza { margin-bottom: 0.9em; }
+  .poem__line { display: block; }
+  .poem__line:nth-child(even) { padding-left: 1.4em; }
+
+  .poem__gap {
+    display: flex;
+    gap: 14px;
+    margin: 0.4em 0 1.3em 0.2em;
+  }
+  /* Пропуск внутри строфы — высотой в одну строку, без лишних полей */
+  .poem__gap--inline { margin: 0; padding-left: 0.2em !important; height: 1.4em; align-items: center; }
+  .poem__gap span {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Там, где текст переезжает во 2-ю колонку, стихи начинаются с той же вертикали */
+  @media (max-width: 1100px) {
+    .poem__title { grid-column: 2 / span 10; position: static; margin-bottom: 24px; }
+    .poem__body { grid-column: 2 / span 10; }
+  }
+  @media (max-width: 640px) {
+    .poem__title, .poem__body { grid-column: 1 / -1; }
+  }
+</style>

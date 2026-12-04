@@ -1,0 +1,117 @@
+---
+// Хронология: вертикальный список дат.
+interface Item {
+  date: string;
+  title: string;
+  text: string;
+  todo?: string;
+}
+interface Props {
+  heading: string;
+  items: Item[];
+}
+const { heading, items } = Astro.props;
+---
+
+<section class="tl" data-timeline>
+  <div class="tl__pin" data-timeline-pin>
+    <div class="tl__head grid">
+      <h3 class="tl__heading">{heading}</h3>
+    </div>
+    <div class="tl__viewport">
+      <ol class="tl__track" data-timeline-track>
+        {items.map((it, i) => (
+          <li class="tl__item" data-reveal>
+            <span class="tl__idx meta">{String(i + 1).padStart(2, '0')}</span>
+            <span class="tl__date">{it.date}</span>
+            <span class="tl__title">{it.title}</span>
+            <span class="tl__text">{it.text}</span>
+            {it.todo && <span class="tl__todo meta">Уточнить: {it.todo}</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tl {
+    background: var(--ink);
+    color: var(--paper);
+    overflow: clip;
+  }
+  .tl__pin {
+    padding-block: clamp(80px, 14vh, 160px);
+  }
+  .tl__head { align-items: end; margin-bottom: 7vh; }
+  .tl__heading {
+    grid-column: 1 / span 8;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(40px, 6vw, 110px);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+
+  .tl__track {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    max-width: var(--max);
+  }
+  .tl__item {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas:
+      'idx date title'
+      'idx date text'
+      'idx date todo';
+    column-gap: var(--gutter);
+    row-gap: 8px;
+    align-content: start;
+    padding-block: 28px;
+    border-top: 1px solid color-mix(in oklab, var(--paper) 22%, transparent);
+  }
+  .tl__item:last-child { border-bottom: 1px solid color-mix(in oklab, var(--paper) 22%, transparent); }
+  .tl__idx { grid-area: idx; padding-top: 0.9em; }
+  .tl__date { grid-area: date; }
+  .tl__title { grid-area: title; padding-top: 0.5em; }
+  .tl__text { grid-area: text; }
+  .tl__todo { grid-area: todo; }
+  .tl__idx { opacity: 0.5; }
+  .tl__date {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-size: clamp(44px, 4.6vw, 84px);
+    line-height: 0.95;
+    color: var(--accent);
+  }
+  .tl__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .tl__text { font-size: 16px; line-height: 1.5; opacity: 0.82; max-width: 38ch; }
+  .tl__todo {
+    justify-self: start;
+    padding: 4px 9px;
+    border-radius: 99px;
+    border: 1px dashed color-mix(in oklab, var(--paper) 50%, transparent);
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 12px;
+    opacity: 0.75;
+  }
+
+  @media (max-width: 760px) {
+    .tl__item {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'idx' 'date' 'title' 'text' 'todo';
+    }
+    .tl__idx, .tl__title { padding-top: 0; }
+  }
+</style>

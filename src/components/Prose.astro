@@ -1,0 +1,52 @@
+---
+// Колонка основного текста. Именованный слот "note" — заметка на полях.
+interface Props {
+  dropcap?: boolean;
+}
+const { dropcap = false } = Astro.props;
+const hasNote = Astro.slots.has('note');
+---
+
+<div class={`prose-block grid flow-text ${dropcap ? 'has-dropcap' : ''}`}>
+  <div class="prose" data-prose>
+    <slot />
+  </div>
+  {hasNote && (
+    <aside class="margin-note meta-note">
+      <slot name="note" />
+    </aside>
+  )}
+</div>
+
+<style>
+
+  .prose :global(p) { text-wrap: pretty; hyphens: auto; }
+
+  .has-dropcap .prose > :global(p:first-child::first-letter) {
+    float: left;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 5.1em;
+    line-height: 0.78;
+    margin: 0.06em 0.1em 0 -0.04em;
+    color: var(--accent);
+  }
+
+  .meta-note {
+    font-size: 14px;
+    line-height: 1.45;
+    /* без линии сверху: заметки и фото на полях не отделяем чертой */
+  }
+  .meta-note :global(b) {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  /* Текст на полях (подписи к фото и пояснения) — семибольд, как подписи под фото */
+  .meta-note :global(p) { margin: 0 0 0.8em; font-weight: 600; }
+</style>

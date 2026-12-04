@@ -1,0 +1,172 @@
+@import '@fontsource-variable/inter-tight/wght.css';
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/literata/opsz-italic.css';
+@import '@fontsource-variable/cormorant/wght.css';
+@import '@fontsource-variable/cormorant/wght-italic.css';
+
+/* ---------- Токены ---------- */
+:root {
+  --font-display: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-accent: 'Cormorant Variable', 'Times New Roman', serif;
+  --font-text: 'Literata Variable', Georgia, serif;
+  --font-title: 'Literata Variable', Georgia, serif; /* крупные заголовки — книжный серифный */
+
+  /* Тема эпохи — переопределяется атрибутом data-epoch на <body> */
+  /* «Титульный лист»: молочная бумага, чёрная печать, красный — только для акцентов */
+  --paper: #faf7f0;
+  --paper-2: #efe9dd;
+  --ink: #1a1a1a;
+  --ink-soft: #5e584e;
+  --accent: #b3261e;      /* типографский красный */
+  --accent-2: #1a1a1a;    /* второй цвет = чёрный: палитра из двух красок */
+  --night: #1a1a1a;
+  --rule: color-mix(in oklab, var(--ink) 22%, transparent);
+
+  --gutter: clamp(16px, 2.2vw, 32px);
+  --max: 1680px;
+
+  /* ---------- Шкала отступов ----------
+     Шаг 8px, крупные ступени ×1.5–2. Значения фиксированные (не vh), чтобы ритм
+     не плавал от высоты окна. Чем теснее связь между элементами, тем меньше отступ
+     (закон близости, NN/g): подпись ↔ фото < абзац ↔ абзац < текст ↔ вставка
+     < текст ↔ цветной блок < глава ↔ глава. */
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;   /* между абзацами */
+  --s-4: 32px;
+  --s-5: 48px;
+  --s-6: 64px;   /* текст ↔ вставка на том же фоне (фото, стихи, эпиграф) */
+  --s-7: 96px;   /* текст ↔ цветной блок во всю ширину; внутренние поля цветного блока */
+  --s-8: 128px;  /* начало новой главы */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+
+/* ---------- База ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+/* Горизонтального скролла на сайте нет: всё, что вылезает вбок, обрезается.
+   clip (а не hidden) не ломает position: sticky. */
+html, body { overflow-x: clip; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  /* Кегль как у Arzamas: 17/26, не растёт с шириной экрана */
+  font-size: 17px;
+  line-height: 26px;
+  font-optical-sizing: auto;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+::selection { background: var(--accent); color: var(--paper); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+/* Мелкие подписи в духе музейных табличек */
+.meta {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+.serif-i {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Сетка ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: var(--gutter);
+  max-width: var(--max);
+  margin-inline: auto;
+}
+
+/* Основная колонка текста + поля для заметок.
+   .text-col — та же колонка для всего, что должно начинаться с той же вертикали, что и текст
+   (подписи к фото, сами фото, стихи). Одно правило — сетка не скачет. */
+.prose, .text-col {
+  grid-column: 4 / span 6;
+  max-width: 660px;
+}
+/* Колонка от начала текста до правого края сетки — для фото */
+.text-start { grid-column: 4 / -1; }
+.prose p { margin: 0 0 var(--s-3); }
+.prose > :last-child { margin-bottom: 0; }
+
+/* Ритм между блоками статьи: каждый блок задаёт свои внешние отступы,
+   соседние вертикальные margin схлопываются — побеждает больший. */
+.flow-text   { margin-block: var(--s-3); } /* абзацы подряд */
+.flow-inset  { margin-block: var(--s-6); } /* вставка на бумаге */
+.flow-band   { margin-block: var(--s-7); padding-block: var(--s-7); } /* цветной блок */
+.flow-band + .flow-band { margin-top: 0; }
+article > [data-opener]:first-child { margin-top: 0; }
+/* Конец статьи перед цветным подвалом — такой же отступ, как перед новой главой */
+article > :last-child:not(.flow-band) { margin-bottom: var(--s-8); }
+
+@media (max-width: 760px) {
+  :root { --s-5: 40px; --s-6: 48px; --s-7: 64px; --s-8: 96px; }
+}
+.prose strong { font-weight: 600; }
+
+.margin-note {
+  grid-column: 10 / span 3;
+  align-self: start;
+  position: sticky;
+  top: 96px;
+  color: var(--ink-soft);
+  padding-top: 0.4em;
+}
+
+@media (max-width: 1100px) {
+  .prose, .text-col { grid-column: 2 / span 10; }
+  .text-start { grid-column: 2 / -1; }
+  .margin-note { grid-column: 2 / span 10; position: static; margin-bottom: 2em; }
+}
+@media (max-width: 640px) {
+  .prose, .text-col, .text-start, .margin-note { grid-column: 1 / -1; }
+}
+
+/* ---------- Анимации: исходные состояния ---------- */
+/* Скрываем только если JS включён и движение разрешено */
+html.js-motion [data-reveal] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

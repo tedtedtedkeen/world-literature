@@ -1,0 +1,94 @@
+---
+// Сюжет произведения по сценам: карточки складываются стопкой при прокрутке.
+interface Props {
+  heading: string;
+  scenes: { title: string; text: string }[];
+}
+const { heading, scenes } = Astro.props;
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+---
+
+<section class="scenes">
+  <div class="grid">
+    <h3 class="scenes__heading" data-reveal>
+      {heading}
+    </h3>
+  </div>
+  <ol class="scenes__list">
+    {scenes.map((s, i) => (
+      <li class="scene" style={`--i:${i}`} data-scene>
+        <div class="scene__card">
+          <span class="scene__num">{roman[i]}</span>
+          <div class="scene__body">
+            <span class="scene__title">{s.title}</span>
+            <p class="scene__text">{s.text}</p>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .scenes { padding-block: clamp(80px, 14vh, 160px) 40px; }
+  .scenes__heading {
+    grid-column: 2 / span 8;
+    margin: 0 0 6vh;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(36px, 5vw, 88px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+  .scenes__list {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--gutter);
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+  .scene {
+    position: sticky;
+    top: calc(90px + var(--i) * 22px);
+    padding-bottom: 28px;
+  }
+  .scene__card {
+    display: grid;
+    grid-template-columns: minmax(90px, 0.22fr) 1fr;
+    gap: var(--gutter);
+    min-height: 46vh;
+    padding: clamp(24px, 3.4vw, 48px);
+    border-radius: 28px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    transform-origin: 50% 0;
+    box-shadow: 0 -12px 40px -24px color-mix(in oklab, var(--ink) 50%, transparent);
+  }
+  .scene:nth-child(3n + 2) .scene__card { background: var(--accent-2); color: var(--paper); border-color: var(--accent-2); }
+  .scene:nth-child(3n + 3) .scene__card { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+
+  .scene__num {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-size: clamp(64px, 8vw, 140px);
+    line-height: 0.8;
+  }
+  .scene__body { align-self: end; }
+  .scene__title {
+    display: block;
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(22px, 2.2vw, 36px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .scene__text { margin: 0; max-width: 56ch; }
+
+  @media (max-width: 640px) {
+    .scene__card { grid-template-columns: 1fr; }
+    .scenes__heading { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,0 +1,222 @@
+---
+import type { WorkGroup } from '../data/works-heroes';
+
+interface Props {
+  epochTitle: string;
+  groups: WorkGroup[];
+  count: number;
+}
+const { epochTitle, groups, count } = Astro.props;
+let n = 0;
+---
+
+<dialog class="works" data-works aria-labelledby="works-title">
+  <div class="works__panel">
+    <header class="works__head">
+      <div>
+        <p class="meta works__kicker">Список произведений · {count}</p>
+        <h2 class="works__title" id="works-title">{epochTitle}</h2>
+      </div>
+      <button class="works__close" type="button" data-works-close aria-label="Закрыть список">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <!-- data-lenis-prevent: плавный скролл страницы не перехватывает колёсико внутри списка -->
+    <div class="works__body" data-lenis-prevent>
+      {groups.map((g) => (
+        <section class="works__group">
+          {g.region && <h3 class="works__region meta">{g.region}</h3>}
+          <ul>
+            {g.works.map((w) => {
+              n += 1;
+              const ready = Boolean(w.anchor);
+              return (
+                <li>
+                  {ready ? (
+                    <a class="works__row is-ready" href={`#${w.anchor}`} data-works-link>
+                      <span class="works__n meta">{String(n).padStart(2, '0')}</span>
+                      <span class="works__name">{w.title}</span>
+                      <span class="works__author">{[w.author, w.place].filter(Boolean).join(' · ')}</span>
+                      <span class="works__status meta">Читать →</span>
+                    </a>
+                  ) : (
+                    <div class="works__row">
+                      <span class="works__n meta">{String(n).padStart(2, '0')}</span>
+                      <span class="works__name">{w.title}</span>
+                      <span class="works__author">{[w.author, w.place].filter(Boolean).join(' · ')}</span>
+                      <span class="works__status meta">Скоро</span>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .works {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(720px, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+  .works::backdrop {
+    background: color-mix(in oklab, var(--night) 55%, transparent);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .works[open].is-in::backdrop { opacity: 1; }
+
+  .works__panel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border-left: 1px solid var(--ink);
+    transform: translateX(100%);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .works.is-in .works__panel { transform: none; }
+
+  .works__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 24px;
+    padding: 28px var(--gutter) 22px;
+    border-bottom: 1px solid var(--ink);
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .works__kicker { margin: 0 0 10px; }
+  .works__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+  .works__close {
+    position: relative;
+    flex-shrink: 0;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: transparent;
+    cursor: pointer;
+  }
+  .works__close span {
+    position: absolute; left: 50%; top: 50%;
+    width: 18px; height: 1.5px;
+    background: currentColor;
+    translate: -50% -50%;
+    rotate: 45deg;
+  }
+  .works__close span + span { rotate: -45deg; }
+  .works__close:hover { background: var(--paper); color: var(--accent); }
+
+  .works__body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px var(--gutter) 64px;
+  }
+  .works__group { margin-top: 28px; }
+  .works__region {
+    margin: 0 0 6px;
+    color: var(--accent);
+  }
+  .works__group ul { list-style: none; margin: 0; padding: 0; }
+
+  .works__row {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    grid-template-areas:
+      'n name status'
+      'n author status';
+    column-gap: 14px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+    text-decoration: none;
+    color: var(--ink-soft);
+  }
+  .works__n { grid-area: n; }
+  .works__name {
+    grid-area: name;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .works__author {
+    grid-area: author;
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-size: 18px;
+  }
+  .works__status { grid-area: status; align-self: center; }
+
+  .works__row.is-ready { color: var(--ink); }
+  .works__row.is-ready .works__status {
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--paper);
+    transition: background 0.25s;
+  }
+  .works__row.is-ready:hover .works__status { background: var(--accent); }
+  .works__row.is-ready:hover .works__name { color: var(--accent); }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-works]');
+  if (dlg) {
+    const open = () => {
+      dlg.showModal();
+      requestAnimationFrame(() => dlg.classList.add('is-in'));
+      window.dispatchEvent(new CustomEvent('lenis:stop'));
+    };
+    const close = () => {
+      dlg.classList.remove('is-in');
+      window.dispatchEvent(new CustomEvent('lenis:start'));
+      setTimeout(() => dlg.close(), 450);
+    };
+    document.querySelectorAll('[data-works-open]').forEach((b) => b.addEventListener('click', open));
+    dlg.querySelector('[data-works-close]')?.addEventListener('click', close);
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    dlg.querySelectorAll<HTMLAnchorElement>('[data-works-link]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = a.getAttribute('href')!;
+        close();
+        setTimeout(() => window.dispatchEvent(new CustomEvent('lenis:scrollTo', { detail: id })), 460);
+      })
+    );
+    // Клавиша L открывает список — «спрятанный» быстрый доступ
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'l' || e.key.toLowerCase() === 'д') {
+        const t = e.target as HTMLElement;
+        if (t.closest('input, textarea, [contenteditable]')) return;
+        dlg.open ? close() : open();
+      }
+    });
+  }
+</script>

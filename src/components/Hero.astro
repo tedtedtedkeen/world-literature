@@ -1,0 +1,97 @@
+---
+// Обложка раздела в духе титульного листа книги: всё по центру, крупный серифный
+// заголовок, красный — только для номера раздела и линейки. Без картинок и орнаментов.
+interface Props {
+  period: string; // «2300 до н. э. — 500 н. э.»
+  num?: string;   // номер раздела словом: «первый»
+}
+const { period, num = 'первый' } = Astro.props;
+const years = period.split('—').map((s) => {
+  const m = s.trim().match(/^(\d+)\s*(.*)$/);
+  return m ? { n: m[1], era: m[2] } : { n: s.trim(), era: '' };
+});
+---
+
+<section class="hero" data-hero>
+  <div class="hero__page">
+    <p class="hero__kicker meta hero__cell">Раздел {num}</p>
+
+    <h1 class="hero__title">
+      <span class="hero__line" data-hero-line><span class="hero__word">Герои</span></span>
+      <span class="hero__line" data-hero-line><span class="hero__word">и легенды</span></span>
+    </h1>
+
+    <span class="hero__rule hero__cell" aria-hidden="true"></span>
+
+    <p class="hero__period hero__cell" aria-label={period}>
+      {years.map((y, i) => (
+        <>
+          {i > 0 && <span class="hero__dash" aria-hidden="true">—</span>}
+          <span class="hero__year">
+            <b>{y.n}</b>
+            {y.era && <span class="hero__era serif-i">{y.era}</span>}
+          </span>
+        </>
+      ))}
+    </p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 96px var(--gutter) var(--s-7);
+    text-align: center;
+  }
+  .hero__page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero__kicker {
+    margin: 0 0 var(--s-5);
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: 0.22em;
+  }
+
+  .hero__title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: clamp(52px, min(9vw, 17svh), 172px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 72;
+  }
+  .hero__line { display: block; }
+  .hero__word { display: inline-block; }
+
+  .hero__rule {
+    display: block;
+    width: 72px;
+    height: 2px;
+    margin: var(--s-6) 0 var(--s-5);
+    background: var(--accent);
+  }
+
+  .hero__period {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 0.4em;
+    font-family: var(--font-title);
+    font-size: clamp(28px, 3.4vw, 60px);
+    line-height: 1.1;
+  }
+  .hero__year { display: inline-flex; align-items: baseline; gap: 0.25em; white-space: nowrap; }
+  .hero__year b { font-weight: 700; letter-spacing: -0.02em; }
+  .hero__era { font-size: 0.72em; color: var(--ink-soft); }
+  .hero__dash { color: var(--accent); }
+</style>

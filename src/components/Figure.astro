@@ -1,0 +1,69 @@
+---
+// Фото в тексте. Левый край фото и подписи — ровно там же, где начинается основной текст
+// (общая колонка .text-col / .text-start из global.css), чтобы сетка не скакала.
+// Фото никогда не обрезается: кадр целиком, в своих пропорциях, высота не больше ~68% экрана.
+interface Props {
+  src: string;
+  alt: string;
+  source: string;
+  layout?: 'bleed' | 'wide' | 'inset'; // оставлено для совместимости, на вёрстку больше не влияет
+  tone?: 'none' | 'warm' | 'lapis';
+  ratio?: string;
+  label?: string;
+}
+const { src, alt, source, label } = Astro.props;
+---
+
+<figure class="fig grid flow-inset">
+  <div class="fig__frame text-start" data-parallax-frame>
+    <img src={src} alt={alt} loading="lazy" />
+    {label && <span class="fig__label meta">{label}</span>}
+  </div>
+  <figcaption class="fig__cap text-col">
+    <span class="fig__cap-text"><slot /></span>
+    <a class="fig__src meta" href={source} target="_blank" rel="noopener">Источник фото ↗</a>
+  </figcaption>
+</figure>
+
+<style>
+
+  .fig__frame {
+    position: relative;
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
+    line-height: 0;
+  }
+  .fig__frame img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 68svh;
+  }
+
+  .fig__label {
+    position: absolute;
+    left: 16px; top: 16px;
+    padding: 6px 10px;
+    border-radius: 99px;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .fig__cap {
+    margin-top: var(--s-2);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .fig__cap-text { display: block; font-weight: 600; }
+  .fig__src {
+    display: inline-block;
+    margin-top: var(--s-1);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .fig__src:hover { color: var(--accent); }
+</style>

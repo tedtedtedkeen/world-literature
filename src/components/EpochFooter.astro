@@ -1,0 +1,74 @@
+---
+import type { Epoch } from '../data/epochs';
+
+interface Props {
+  next: Epoch;
+}
+const { next } = Astro.props;
+---
+
+<a class="next" href={`/${next.slug}`} data-next>
+  <div class="grid next__grid">
+    <span class="next__label meta">Следующий раздел · {next.num} / 09</span>
+    <span class="next__period meta">{next.period}</span>
+    <span class="next__title">{next.title}</span>
+    <span class="next__arrow" aria-hidden="true">→</span>
+  </div>
+</a>
+
+<footer class="foot grid">
+  <span class="meta">Литература: от и до</span>
+  <span class="meta foot__mid">Черновая версия · {new Date().getFullYear()}</span>
+  <a class="meta" href="#top">Наверх ↑</a>
+</footer>
+
+<style>
+  .next {
+    display: block;
+    background: var(--night);
+    color: var(--paper);
+    text-decoration: none;
+    padding-block: var(--s-6);
+    overflow: clip;
+  }
+  .next__grid { row-gap: 20px; align-items: end; }
+  .next__label { grid-column: 1 / span 6; opacity: 0.7; }
+  .next__period { grid-column: 7 / span 6; justify-self: end; opacity: 0.7; }
+  .next__title {
+    grid-column: 1 / span 11;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(56px, 11.5vw, 230px);
+    line-height: 0.84;
+    letter-spacing: -0.055em;
+    transition: transform 0.6s var(--ease-out), color 0.4s;
+  }
+  .next:hover .next__title { transform: translateX(1.5vw); color: var(--accent); }
+  .next__arrow {
+    grid-column: 12;
+    justify-self: end;
+    font-family: var(--font-display);
+    font-size: clamp(48px, 7vw, 120px);
+    line-height: 0.9;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .next:hover .next__arrow { transform: translateX(1vw); }
+
+  .foot {
+    padding-block: 18px;
+    background: var(--night);
+    color: color-mix(in oklab, var(--paper) 60%, transparent);
+    border-top: 1px solid color-mix(in oklab, var(--paper) 15%, transparent);
+  }
+  .foot span:first-child { grid-column: 1 / span 4; }
+  .foot__mid { grid-column: 5 / span 4; text-align: center; }
+  .foot a { grid-column: 9 / span 4; justify-self: end; text-decoration: none; }
+
+  @media (max-width: 760px) {
+    .next__period { grid-column: 1 / -1; justify-self: start; }
+    .next__title { grid-column: 1 / -1; }
+    .next__arrow { display: none; }
+    .foot__mid { display: none; }
+  }
+</style>

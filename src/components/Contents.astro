@@ -1,0 +1,91 @@
+---
+// Оглавление раздела: только готовые главы (у которых есть anchor). Стоит сразу под обложкой.
+import type { WorkGroup } from '../data/works-heroes';
+
+interface Props {
+  groups: WorkGroup[];
+}
+const { groups } = Astro.props;
+const rows = groups.flatMap((g) =>
+  g.works.filter((w) => w.anchor).map((w) => ({ ...w, region: w.place ?? g.region ?? '' }))
+);
+---
+
+<nav class="toc" aria-label="Главы раздела">
+  <ul class="toc__list">
+    {rows.map((r, i) => (
+      <li>
+        <a class="toc__row" href={`#${r.anchor}`} data-reveal>
+          <span class="toc__n meta">{String(i + 1).padStart(2, '0')}</span>
+          <span class="toc__name">{r.title}</span>
+          <span class="toc__author serif-i">{r.author ?? '—'}</span>
+          <span class="toc__region meta">{r.region}</span>
+          <span class="toc__arrow" aria-hidden="true">↓</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .toc { margin-block: 0 var(--s-7); }
+
+  .toc__list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    max-width: var(--max);
+  }
+  .toc__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 5fr 4fr 2fr auto;
+    gap: var(--gutter);
+    align-items: baseline;
+    padding: var(--s-2) 0;
+    border-top: 1px solid var(--ink);
+    color: inherit;
+    text-decoration: none;
+    isolation: isolate;
+  }
+  li:last-child .toc__row { border-bottom: 1px solid var(--ink); }
+  .toc__row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--gutter) * -1);
+    background: var(--accent);
+    z-index: -1;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .toc__row:hover::before,
+  .toc__row:focus-visible::before { transform: scaleY(1); }
+  .toc__row:hover,
+  .toc__row:focus-visible { color: var(--paper); }
+
+  .toc__name {
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: clamp(22px, 2.4vw, 40px);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .toc__author { font-size: clamp(20px, 1.8vw, 30px); }
+  .toc__region { justify-self: end; }
+  .toc__arrow {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 1.8vw, 30px);
+    line-height: 1;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .toc__row:hover .toc__arrow { transform: translateY(4px); }
+
+  @media (max-width: 760px) {
+    .toc__row { grid-template-columns: 32px 1fr auto; row-gap: 4px; }
+    .toc__n { grid-row: 1 / span 3; }
+    .toc__name { grid-column: 2; }
+    .toc__arrow { grid-column: 3; grid-row: 1; }
+    .toc__author, .toc__region { grid-column: 2; justify-self: start; }
+  }
+</style>

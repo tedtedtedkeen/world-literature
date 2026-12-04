@@ -1,0 +1,164 @@
+---
+// Обложка главы: цветной экран, крупное название во всю ширину,
+// под ним — подзаголовок и фото. Фото никогда не обрезается: показываем кадр целиком
+// в его родных пропорциях, ограничивая только высоту.
+interface Props {
+  id: string;
+  num: string;
+  title: string;
+  kicker: string;
+  date: string;
+  place: string;
+  image: string;
+  imageAlt: string;
+  caption: string;
+  source: string;
+  tone?: 'lapis' | 'night' | 'accent';
+  draft?: boolean;
+}
+const { id, num, title, kicker, date, place, image, imageAlt, caption, source, tone = 'lapis', draft = false } = Astro.props;
+---
+
+<section class={`opener opener--${tone}`} id={id} data-chapter={title} data-opener>
+  <div class="opener__inner">
+    <div class="opener__row meta">
+      <span>{place}</span>
+      <span>{date}</span>
+    </div>
+
+    <h2 class="opener__title" data-split>{title}</h2>
+
+    <div class="opener__body">
+      <p class="opener__kicker serif-i" data-reveal>{kicker}</p>
+
+      <figure class="opener__figure">
+        <div class="opener__frame" data-parallax-frame>
+          <img src={image} alt={imageAlt} loading="lazy" />
+        </div>
+        <figcaption>
+          {caption} <a href={source} target="_blank" rel="noopener">Источник</a>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="opener__num" aria-hidden="true">{num}</div>
+</section>
+
+<style>
+  .opener {
+    position: relative;
+    min-height: 100svh;
+    margin-block: var(--s-8) var(--s-7);
+    padding: var(--s-7) var(--gutter);
+    /* Как шмуцтитул в книге: страница чуть темнее основной бумаги, чёрная печать */
+    background: var(--paper-2);
+    color: var(--ink);
+    overflow: clip;
+  }
+
+  .opener__inner {
+    position: relative;
+    z-index: 1;
+    max-width: var(--max);
+    margin-inline: auto;
+  }
+
+  .opener__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    padding-top: 10px;
+    color: var(--accent);
+  }
+  .opener__draft {
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .opener__title {
+    margin: 0.12em 0 0;
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-variation-settings: 'opsz' 72;
+    /* Кегль умеренный, длинные названия переносятся по словам (не режутся и не вылезают) */
+    max-width: calc(100% - 16vw); /* справа место под контурную цифру главы */
+    font-size: clamp(30px, 6.4vw, 124px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+
+  /* Подзаголовок слева, фото справа; фото — в своих пропорциях */
+  .opener__body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--gutter);
+    align-items: start;
+    margin-top: var(--s-5);
+  }
+  /* Подзаголовок — во всю ширину под заголовком, фото — ниже справа */
+  .opener__kicker {
+    grid-column: 1 / -1;
+    margin: 0;
+    max-width: 46ch;
+    text-wrap: balance;
+    font-size: clamp(28px, 3vw, 54px);
+    line-height: 1.04;
+  }
+
+  .opener__figure {
+    grid-column: 2;
+    margin: 0;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 100%;
+  }
+  .opener__frame { line-height: 0; }
+  .opener__frame img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 50svh;
+  }
+  .opener__figure figcaption {
+    margin-top: var(--s-2);
+    max-width: 52ch;
+    align-self: stretch;
+    color: var(--ink-soft);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+  }
+  .opener__figure figcaption a { color: inherit; }
+
+  .opener__num {
+    position: absolute;
+    right: calc(var(--gutter) * 0.5);
+    top: -20px;
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-size: clamp(140px, 20vw, 360px);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--accent) 45%, transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @media (max-width: 900px) {
+    .opener__title { max-width: 100%; }
+    .opener__body { grid-template-columns: 1fr; }
+    .opener__figure { grid-column: 1; justify-self: stretch; align-items: flex-start; }
+    .opener__frame img { max-height: 60svh; }
+  }
+</style>
