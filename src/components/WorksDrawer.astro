@@ -210,13 +210,5 @@ let n = 0;
         setTimeout(() => window.dispatchEvent(new CustomEvent('lenis:scrollTo', { detail: id })), 460);
       })
     );
-    // Клавиша L открывает список — «спрятанный» быстрый доступ
-    window.addEventListener('keydown', (e) => {
-      if (e.key.toLowerCase() === 'l' || e.key.toLowerCase() === 'д') {
-        const t = e.target as HTMLElement;
-        if (t.closest('input, textarea, [contenteditable]')) return;
-        dlg.open ? close() : open();
-      }
-    });
   }
 </script>
