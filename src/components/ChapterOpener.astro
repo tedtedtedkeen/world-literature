@@ -161,4 +161,27 @@ const { id, num, title, kicker, date, place, image, imageAlt, caption, source, t
     .opener__figure { grid-column: 1; justify-self: stretch; align-items: flex-start; }
     .opener__frame img { max-height: 60svh; }
   }
+
+  /* Телефон и планшет: без принудительной высоты в экран (иначе под фото пустота),
+     контурная цифра — в потоке над строкой «место · дата», чтобы ни на что не наезжать. */
+  @media (max-width: 900px) {
+    .opener {
+      min-height: 0;
+      margin-block: var(--s-6) var(--s-5);
+      display: flex;
+      flex-direction: column;
+      padding-block: var(--s-4) var(--s-5);
+    }
+    .opener__inner { width: 100%; }
+    .opener__num {
+      order: -1;
+      position: static;
+      align-self: flex-start;
+      margin: 0 0 var(--s-2) -0.04em;
+      font-size: 88px;
+      line-height: 0.9;
+    }
+    .opener__row { padding-top: 0; }
+    .opener__body { margin-top: var(--s-3); }
+  }
 </style>

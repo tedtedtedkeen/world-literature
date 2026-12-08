@@ -38,6 +38,16 @@ const { source, note } = Astro.props;
     letter-spacing: -0.015em;
   }
   .epigraph__text :global(p) { margin: 0; }
+  /* Закрывающая кавычка — в пару к большой открывающей, сразу после последнего слова */
+  .epigraph__text > :global(p:last-child)::after {
+    content: '”';
+    display: inline-block;
+    margin-left: 0.06em;
+    font-size: 2em;       /* крупная, в пару к большой открывающей */
+    line-height: 0;       /* не раздвигает строку */
+    vertical-align: -0.38em;
+    color: var(--accent);
+  }
   .epigraph__text :global(strong) { font-weight: 600; }
   .epigraph__text :global(em) { font-style: italic; }
   .epigraph__src {

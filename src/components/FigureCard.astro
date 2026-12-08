@@ -1,0 +1,64 @@
+---
+// Врезка-карточка: фото слева, рядом подпись и короткая история — отступление от основного рассказа.
+// Ширина и левый край — как у колонки текста. Фото не обрезается.
+//
+//   <FigureCard src={img('x.jpg')} alt="…" title="Портрет Джорджа Смита">
+//     <p>Дата и фотограф неизвестны.</p>
+//     <p>История…</p>
+//   </FigureCard>
+interface Props {
+  src: string;
+  alt: string;
+  title?: string; // короткая подпись капсом
+}
+const { src, alt, title } = Astro.props;
+---
+
+<div class="fcard-row grid flow-inset">
+  <figure class="fcard text-col">
+    <img class="fcard__img" src={src} alt={alt} loading="lazy" />
+    <figcaption class="fcard__body">
+      {title && <b class="fcard__title">{title}</b>}
+      <slot />
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  .fcard {
+    display: grid;
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+    gap: var(--s-3);
+    align-items: start;
+    margin: 0;
+    padding: var(--s-3);
+    background: var(--paper-2);
+  }
+  .fcard__img {
+    display: block;
+    width: 100%;
+    height: auto; /* кадр целиком */
+  }
+  .fcard__body {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .fcard__title {
+    display: block;
+    margin-bottom: var(--s-1);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .fcard__body :global(p) { margin: 0 0 0.8em; font-weight: 600; }
+  .fcard__body :global(p:first-of-type) { color: var(--ink-soft); }
+  .fcard__body :global(p:last-child) { margin-bottom: 0; }
+
+  @media (max-width: 640px) {
+    .fcard { grid-template-columns: minmax(0, 1fr); }
+    .fcard__img { max-width: 280px; }
+  }
+</style>

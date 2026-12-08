@@ -140,6 +140,10 @@ article > :last-child:not(.flow-band) { margin-bottom: var(--s-8); }
 @media (max-width: 760px) {
   :root { --s-5: 40px; --s-6: 48px; --s-7: 64px; --s-8: 96px; }
 }
+/* Телефон: конец страницы перед подвалом — без лишней пустоты (у подвала свой внутренний отступ) */
+@media (max-width: 640px) {
+  article > :last-child:not(.flow-band) { margin-bottom: var(--s-6); }
+}
 .prose strong { font-weight: 600; }
 
 .margin-note {

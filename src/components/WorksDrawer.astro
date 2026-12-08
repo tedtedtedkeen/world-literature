@@ -75,21 +75,16 @@ let n = 0;
   .works::backdrop {
     background: color-mix(in oklab, var(--night) 55%, transparent);
     backdrop-filter: blur(4px);
-    opacity: 0;
-    transition: opacity 0.4s;
   }
-  .works[open].is-in::backdrop { opacity: 1; }
 
+  /* Выезд справа анимируется скриптом (src/scripts/sheet.ts) */
   .works__panel {
     height: 100%;
     display: flex;
     flex-direction: column;
     background: var(--paper);
     border-left: 1px solid var(--ink);
-    transform: translateX(100%);
-    transition: transform 0.6s var(--ease-out);
   }
-  .works.is-in .works__panel { transform: none; }
 
   .works__head {
     display: flex;
@@ -186,18 +181,11 @@ let n = 0;
 </style>
 
 <script>
+  import { sheet } from '../scripts/sheet';
+
   const dlg = document.querySelector<HTMLDialogElement>('[data-works]');
   if (dlg) {
-    const open = () => {
-      dlg.showModal();
-      requestAnimationFrame(() => dlg.classList.add('is-in'));
-      window.dispatchEvent(new CustomEvent('lenis:stop'));
-    };
-    const close = () => {
-      dlg.classList.remove('is-in');
-      window.dispatchEvent(new CustomEvent('lenis:start'));
-      setTimeout(() => dlg.close(), 450);
-    };
+    const { open, close, closeMs } = sheet(dlg, dlg.querySelector<HTMLElement>('.works__panel')!, 'right');
     document.querySelectorAll('[data-works-open]').forEach((b) => b.addEventListener('click', open));
     dlg.querySelector('[data-works-close]')?.addEventListener('click', close);
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
@@ -207,7 +195,7 @@ let n = 0;
         e.preventDefault();
         const id = a.getAttribute('href')!;
         close();
-        setTimeout(() => window.dispatchEvent(new CustomEvent('lenis:scrollTo', { detail: id })), 460);
+        setTimeout(() => window.dispatchEvent(new CustomEvent('lenis:scrollTo', { detail: id })), closeMs + 40);
       })
     );
   }

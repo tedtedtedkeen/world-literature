@@ -94,4 +94,18 @@ const years = period.split('—').map((s) => {
   .hero__year b { font-weight: 700; letter-spacing: -0.02em; }
   .hero__era { font-size: 0.72em; color: var(--ink-soft); }
   .hero__dash { color: var(--accent); }
+
+  /* Телефон и планшет: обложка по содержимому, а не на весь экран — без пустых полей сверху и снизу */
+  @media (max-width: 900px) {
+    .hero {
+      min-height: 0;
+      padding: calc(60px + var(--s-6)) var(--gutter) var(--s-6);
+    }
+    .hero__kicker { margin-bottom: var(--s-3); }
+    .hero__rule { margin: var(--s-4) 0 var(--s-3); }
+  }
+  /* Узкий телефон: длинное слово («Предисловие», «Литература:») целиком влезает в ширину */
+  @media (max-width: 480px) {
+    .hero__title { font-size: min(52px, 11.5vw); max-width: 100%; }
+  }
 </style>
