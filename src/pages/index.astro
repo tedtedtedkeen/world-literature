@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import EpochFooter from '../components/EpochFooter.astro';
+import Prose from '../components/Prose.astro';
 import { epochs, readyCount, countWorks, worksOf, readingOrder } from '../data/epochs';
 import { url } from '../lib/url';
 ---
@@ -14,6 +15,12 @@ import { url } from '../lib/url';
 
   <main>
     <Hero title="Литература: от и до" period="2300 до н. э. — наши дни" />
+
+    <section class="intro">
+      <Prose>
+        <p>Тут распишем все плюсы и УТП, сделаем попривлекательнее и всё такое</p>
+      </Prose>
+    </section>
 
     <nav class="book grid" aria-label="Оглавление книги">
       <ol class="book__list">
@@ -52,6 +59,7 @@ import { url } from '../lib/url';
 </Base>
 
 <style>
+  .intro { margin-bottom: var(--s-6); }
   .book { margin-block: 0 var(--s-8); }
   .book__list {
     grid-column: 2 / span 10;
