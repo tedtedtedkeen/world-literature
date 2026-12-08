@@ -7,6 +7,8 @@ interface Props {
   period?: string; // «2300 до н. э. — 500 н. э.»
 }
 const { title, kicker, period = '' } = Astro.props;
+// Короткие слова (и, в, на…) не висят в конце строки: склеиваем их со следующим неразрывным пробелом.
+const titleText = title.replace(/(?<=^|[\s ])([А-Яа-яЁёA-Za-z]{1,2})\s+/g, '$1 ');
 const years = period.split('—').map((s) => {
   const m = s.trim().match(/^(\d+)\s*(.*)$/);
   return m ? { n: m[1], era: m[2] } : { n: s.trim(), era: '' };
@@ -17,7 +19,7 @@ const years = period.split('—').map((s) => {
   <div class="hero__page">
     {kicker && <p class="hero__kicker meta hero__cell">{kicker}</p>}
 
-    <h1 class="hero__title">{title}</h1>
+    <h1 class="hero__title">{titleText}</h1>
 
     <span class="hero__rule hero__cell" aria-hidden="true"></span>
 
