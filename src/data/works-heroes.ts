@@ -17,8 +17,8 @@ export interface WorkGroup {
 export const heroesWorks: WorkGroup[] = [
   {
     works: [
-      { title: 'Возвеличивание Инанны', author: 'Энхедуана', place: 'Междуречье', anchor: 'enheduana' },
-      { title: 'Эпос о Гильгамеше', author: 'Син-леке-уннинни (редактор)', place: 'Междуречье', anchor: 'gilgamesh' },
+      { title: 'Возвеличивание Инанны', author: 'Энхедуана', place: 'Месопотамия', anchor: 'enheduana' },
+      { title: 'Эпос о Гильгамеше', author: 'Син-леке-уннинни (редактор)', place: 'Месопотамия', anchor: 'gilgamesh' },
       { title: 'Книга перемен', place: 'Древний Китай' },
       { title: 'Махабхарата', place: 'Древняя Индия' },
       { title: 'Илиада', author: 'Гомер', place: 'Древняя Греция' },

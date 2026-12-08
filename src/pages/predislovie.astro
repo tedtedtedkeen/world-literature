@@ -1,0 +1,34 @@
+---
+// Предисловие. Пока заглушка — текст ещё пишется.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';import EpochFooter from '../components/EpochFooter.astro';
+import { neighbours } from '../data/epochs';
+
+const { prev, next } = neighbours('predislovie');
+---
+
+<Base title="Предисловие — Литература: от и до">
+  <span id="top"></span>
+  <Header current="predislovie" epochTitle="Предисловие" />
+
+  <main>
+    <Hero title="Предисловие" />
+    <article class="preface">
+      <Prose>
+        <p>Тут будет подробное предисловие с рассказом о книге, об идее и всём прочем</p>
+      </Prose>
+    </article>
+  </main>
+
+  <EpochFooter prev={prev} next={next} />
+
+  <script>
+    import '../scripts/motion';
+  </script>
+</Base>
+
+<style>
+  .preface { padding-bottom: var(--s-8); }
+</style>

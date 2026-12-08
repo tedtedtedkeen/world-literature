@@ -1,0 +1,94 @@
+---
+// Главная: титульный лист книги и её оглавление — предисловие и девять разделов.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import EpochFooter from '../components/EpochFooter.astro';
+import { epochs, readyCount, countWorks, worksOf, readingOrder } from '../data/epochs';
+import { url } from '../lib/url';
+---
+
+<Base title="Литература: от и до">
+  <span id="top"></span>
+  <Header current="" />
+
+  <main>
+    <Hero title="Литература: от и до" period="2300 до н. э. — наши дни" />
+
+    <nav class="book grid" aria-label="Оглавление книги">
+      <ol class="book__list">
+        <li>
+          <a class="book__row" href={url('predislovie')}>
+            <span class="book__n meta">00</span>
+            <span class="book__name">Предисловие</span>
+            <span class="book__period serif-i"></span>
+            <span class="book__info meta">Читать →</span>
+          </a>
+        </li>
+        {epochs.map((e) => {
+          const ready = readyCount(e.slug);
+          return (
+            <li>
+              <a class={`book__row ${ready ? 'is-ready' : ''}`} href={url(e.slug)}>
+                <span class="book__n meta">{e.num}</span>
+                <span class="book__name">{e.title}</span>
+                <span class="book__period serif-i">{e.period}</span>
+                <span class="book__info meta">
+                  {ready ? `Глав: ${ready} из ${countWorks(worksOf(e.slug))}` : 'Скоро'}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  </main>
+
+  <EpochFooter next={readingOrder[0]} />
+
+  <script>
+    import '../scripts/motion';
+  </script>
+</Base>
+
+<style>
+  .book { margin-block: 0 var(--s-8); }
+  .book__list {
+    grid-column: 2 / span 10;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .book__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 0.7fr) 130px;
+    column-gap: var(--gutter);
+    align-items: baseline;
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--rule);
+    color: inherit;
+    text-decoration: none;
+  }
+  .book__n { color: var(--ink-soft); }
+  .book__name {
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: clamp(24px, 2.6vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    transition: color 0.2s;
+  }
+  .book__period { font-size: clamp(18px, 1.5vw, 24px); color: var(--ink-soft); }
+  .book__info { justify-self: end; color: var(--ink-soft); }
+  .book__row.is-ready .book__info { color: var(--accent); }
+  .book__row:hover .book__name { color: var(--accent); }
+
+  @media (max-width: 760px) {
+    .book__list { grid-column: 1 / -1; }
+    .book__row { grid-template-columns: 32px 1fr; row-gap: 4px; }
+    .book__n { grid-row: 1 / span 3; }
+    .book__period, .book__info { grid-column: 2; justify-self: start; }
+  }
+</style>

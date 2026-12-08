@@ -1,0 +1,175 @@
+---
+// Оглавление всей книги: предисловие и девять разделов. Открывается кнопкой «Оглавление» в шапке.
+import { epochs, readyCount, countWorks, worksOf } from '../data/epochs';
+import { url } from '../lib/url';
+
+interface Props {
+  current?: string; // slug текущей страницы ('' — главная)
+}
+const { current } = Astro.props;
+---
+
+<dialog class="menu" data-menu aria-labelledby="menu-title">
+  <div class="menu__panel">
+    <header class="menu__head">
+      <a class="menu__home" href={url()} aria-current={current === '' ? 'page' : undefined}>
+        <h2 class="menu__title" id="menu-title">Литература: <span class="serif-i">от и до</span></h2>
+      </a>
+      <button class="menu__close" type="button" data-menu-close aria-label="Закрыть оглавление">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <nav class="menu__body" data-lenis-prevent aria-label="Оглавление книги">
+      <ul>
+        <li>
+          <a class="menu__row" href={url('predislovie')} aria-current={current === 'predislovie' ? 'page' : undefined}>
+            <span class="menu__n meta">00</span>
+            <span class="menu__name">Предисловие</span>
+            <span class="menu__info meta"></span>
+          </a>
+        </li>
+        {epochs.map((e) => {
+          const ready = readyCount(e.slug);
+          return (
+            <li>
+              <a class="menu__row" href={url(e.slug)} aria-current={current === e.slug ? 'page' : undefined}>
+                <span class="menu__n meta">{e.num}</span>
+                <span class="menu__name">{e.title}</span>
+                <span class="menu__period serif-i">{e.period}</span>
+                <span class="menu__info meta">
+                  {ready > 0 ? `Глав: ${ready} из ${countWorks(worksOf(e.slug))}` : 'Скоро'}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</dialog>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    margin: 0;
+    width: min(640px, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+  .menu::backdrop {
+    background: color-mix(in oklab, var(--ink) 45%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .menu[open].is-in::backdrop { opacity: 1; }
+
+  .menu__panel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border-right: 1px solid var(--ink);
+    transform: translateX(-100%);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .menu.is-in .menu__panel { transform: none; }
+
+  .menu__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 20px var(--gutter);
+    border-bottom: 1px solid var(--ink);
+  }
+  .menu__home { color: inherit; text-decoration: none; }
+  .menu__title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+  }
+  .menu__title .serif-i { color: var(--accent); }
+  .menu__close {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: transparent;
+    cursor: pointer;
+  }
+  .menu__close span {
+    position: absolute; left: 50%; top: 50%;
+    width: 16px; height: 1.5px;
+    background: currentColor;
+    translate: -50% -50%;
+    rotate: 45deg;
+  }
+  .menu__close span + span { rotate: -45deg; }
+  .menu__close:hover { background: var(--ink); color: var(--paper); }
+
+  .menu__body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px var(--gutter) 48px;
+  }
+  .menu__body ul { list-style: none; margin: 0; padding: 0; }
+
+  .menu__row {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    grid-template-areas:
+      'n name info'
+      'n period info';
+    column-gap: 14px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    color: inherit;
+    text-decoration: none;
+  }
+  .menu__n { grid-area: n; color: var(--ink-soft); }
+  .menu__name {
+    grid-area: name;
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .menu__period { grid-area: period; font-size: 18px; color: var(--ink-soft); }
+  .menu__info { grid-area: info; align-self: center; color: var(--ink-soft); }
+  .menu__row:hover .menu__name { color: var(--accent); }
+  .menu__row[aria-current='page'] .menu__n,
+  .menu__row[aria-current='page'] .menu__name { color: var(--accent); }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-menu]');
+  if (dlg) {
+    const open = () => {
+      dlg.showModal();
+      requestAnimationFrame(() => dlg.classList.add('is-in'));
+      window.dispatchEvent(new CustomEvent('lenis:stop'));
+    };
+    const close = () => {
+      dlg.classList.remove('is-in');
+      window.dispatchEvent(new CustomEvent('lenis:start'));
+      setTimeout(() => dlg.close(), 350);
+    };
+    document.querySelectorAll('[data-menu-open]').forEach((b) => b.addEventListener('click', open));
+    dlg.querySelector('[data-menu-close]')?.addEventListener('click', close);
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+  }
+</script>

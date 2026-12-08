@@ -1,0 +1,61 @@
+---
+// Полный список произведений раздела — для разделов, где главы ещё не написаны.
+import type { WorkGroup } from '../data/works-heroes';
+
+interface Props {
+  groups: WorkGroup[];
+}
+const { groups } = Astro.props;
+let n = 0;
+---
+
+<section class="wl grid" aria-label="Произведения раздела">
+  <div class="wl__col">
+    {groups.map((g) => (
+      <div class="wl__group">
+        {g.region && <h2 class="wl__region meta">{g.region}</h2>}
+        <ol class="wl__list">
+          {g.works.map((w) => {
+            n += 1;
+            return (
+              <li class="wl__row">
+                <span class="wl__n meta">{String(n).padStart(2, '0')}</span>
+                <span class="wl__name">{w.title}</span>
+                {(w.author || w.place) && (
+                  <span class="wl__author serif-i">{[w.author, w.place].filter(Boolean).join(' · ')}</span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .wl { margin-block: 0 var(--s-8); }
+  .wl__col { grid-column: 4 / span 6; }
+  .wl__group + .wl__group { margin-top: var(--s-5); }
+  .wl__region { margin: 0 0 var(--s-1); color: var(--accent); }
+  .wl__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .wl__row {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: var(--s-2);
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .wl__n { grid-row: 1 / span 2; padding-top: 0.45em; color: var(--ink-soft); }
+  .wl__name {
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: clamp(20px, 1.6vw, 26px);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .wl__author { font-size: 19px; color: var(--ink-soft); }
+
+  @media (max-width: 1100px) { .wl__col { grid-column: 2 / span 10; } }
+  @media (max-width: 640px) { .wl__col { grid-column: 1 / -1; } }
+</style>

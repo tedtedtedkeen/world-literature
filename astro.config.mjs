@@ -7,7 +7,4 @@ export default defineConfig({
   site: 'https://tedtedtedkeen.github.io',
   base: '/world-literature',
   integrations: [mdx()],
-  redirects: {
-    '/': '/world-literature/geroi-i-legendy', // в редиректах base не подставляется сам
-  },
 });

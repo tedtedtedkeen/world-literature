@@ -1,0 +1,35 @@
+---
+// Разделы, главы которых ещё не написаны: обложка и полный список произведений из рабочего документа.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import WorksList from '../components/WorksList.astro';
+import EpochFooter from '../components/EpochFooter.astro';
+import { epochs, worksOf, countWorks, neighbours } from '../data/epochs';
+
+export function getStaticPaths() {
+  return epochs
+    .filter((e) => e.slug !== 'geroi-i-legendy') // у «Героев и легенд» своя страница
+    .map((e) => ({ params: { epoch: e.slug }, props: { epoch: e } }));
+}
+
+const { epoch } = Astro.props;
+const groups = worksOf(epoch.slug);
+const { prev, next } = neighbours(epoch.slug);
+---
+
+<Base title={`${epoch.title} — Литература: от и до`}>
+  <span id="top"></span>
+  <Header current={epoch.slug} epochNum={epoch.num} epochTitle={epoch.title} />
+
+  <main>
+    <Hero title={epoch.title} kicker={`Раздел ${epoch.numWord}`} period={epoch.period} />
+    {countWorks(groups) > 0 && <WorksList groups={groups} />}
+  </main>
+
+  <EpochFooter prev={prev} next={next} />
+
+  <script>
+    import '../scripts/motion';
+  </script>
+</Base>

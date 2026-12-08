@@ -1,33 +1,50 @@
 ---
+// Шапка сайта. Слева — «Оглавление» (вся книга) и название; в центре — где мы сейчас;
+// справа — список произведений раздела (только на страницах эпох).
+import SiteMenu from './SiteMenu.astro';
+import { url } from '../lib/url';
+
 interface Props {
-  epochNum: string;
-  epochTitle: string;
-  worksCount: number;
+  current?: string;    // slug страницы для подсветки в оглавлении ('' — главная)
+  epochNum?: string;
+  epochTitle?: string; // подпись в центре шапки
+  worksCount?: number; // если задан — показываем кнопку «Произведения»
 }
-const { epochNum, epochTitle, worksCount } = Astro.props;
+const { current, epochNum, epochTitle, worksCount } = Astro.props;
 ---
 
 <header class="header" data-header>
   <div class="header__inner">
-    <a class="header__brand" href={import.meta.env.BASE_URL}>
-      <span class="header__mark" aria-hidden="true"></span>
-      <span>Литература:<span class="serif-i"> от и до</span></span>
-    </a>
-
-    <div class="header__epoch meta">
-      <span class="header__num">{epochNum} / 09</span>
-      <span>{epochTitle}</span>
+    <div class="header__left">
+      <button class="header__menu meta" type="button" data-menu-open aria-haspopup="dialog">
+        <span class="header__burger" aria-hidden="true"><span></span><span></span></span>
+        <span class="header__menu-label">Оглавление</span>
+      </button>
+      <a class="header__brand" href={url()}>
+        <span class="header__mark" aria-hidden="true"></span>
+        <span>Литература:<span class="serif-i"> от и до</span></span>
+      </a>
     </div>
 
-    <div class="header__actions">
-      <button class="header__works meta" type="button" data-works-open aria-haspopup="dialog">
-        Произведения <span class="header__count">{worksCount}</span>
+    {epochTitle ? (
+      <button class="header__epoch meta" type="button" data-menu-open>
+        {epochNum && <span class="header__num">{epochNum} / 09</span>}
+        <span>{epochTitle}</span>
       </button>
+    ) : <span></span>}
+
+    <div class="header__actions">
+      {worksCount !== undefined && (
+        <button class="header__works meta" type="button" data-works-open aria-haspopup="dialog">
+          Произведения <span class="header__count">{worksCount}</span>
+        </button>
+      )}
     </div>
   </div>
   <div class="header__progress" aria-hidden="true"><span data-progress></span></div>
 </header>
 
+<SiteMenu current={current} />
 <style>
   .header {
     position: fixed;
@@ -68,11 +85,31 @@ const { epochNum, epochTitle, worksCount } = Astro.props;
     background: var(--accent);
   }
 
+  .header__left { display: flex; align-items: center; gap: 20px; min-width: 0; }
+  .header__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .header__burger { display: grid; gap: 5px; width: 18px; }
+  .header__burger span { height: 1.5px; background: currentColor; transition: transform 0.25s; }
+  .header__menu:hover .header__burger span:first-child { transform: translateX(3px); }
+  .header__menu:hover { color: var(--accent); }
+
   .header__epoch {
     display: flex;
     gap: 14px;
     align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
+  .header__epoch:hover { color: var(--accent); }
   .header__num { color: var(--ink-soft); }
 
   .header__actions {
@@ -120,7 +157,7 @@ const { epochNum, epochTitle, worksCount } = Astro.props;
   }
 
   @media (max-width: 860px) {
-    .header__epoch { display: none; }
+    .header__epoch, .header__menu-label { display: none; }
     .header__inner { grid-template-columns: 1fr auto; }
   }
 </style>

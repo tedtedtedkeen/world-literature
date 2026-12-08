@@ -1,0 +1,133 @@
+---
+// Подсказка к слову: иконка «i» сразу после слова, по клику — карточка с текстом.
+// Использование в MDX (в одной строке со словом, без пробела перед тегом):
+//   французской поэзии<Info>С. Ромов. От дада к сюрреализму. М., 2016.</Info>
+// Внутри можно **жирный**, _курсив_ и ссылки. Только строчные элементы — без абзацев.
+interface Props {
+  label?: string; // подпись для скринридера
+}
+const { label = 'Пояснение' } = Astro.props;
+---
+
+<span class="info" data-info><button
+    class="info__btn"
+    type="button"
+    aria-expanded="false"
+    aria-label={label}
+    data-info-btn
+  ><svg class="info__i" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="8" />
+      <rect x="7" y="7" width="2" height="5" rx="0.6" fill="var(--paper)" />
+      <circle cx="8" cy="4.6" r="1.15" fill="var(--paper)" />
+    </svg><svg class="info__x" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="8" />
+      <path d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2" stroke="var(--paper)" stroke-width="1.7" stroke-linecap="round" />
+    </svg></button><span class="info__pop" role="note" hidden data-info-pop><slot /></span></span>
+
+<style>
+  .info {
+    position: relative;
+    display: inline;
+    white-space: nowrap; /* иконка не отрывается от слова переносом */
+  }
+  .info__btn {
+    display: inline-flex;
+    vertical-align: -0.12em;
+    margin-left: 0.18em;
+    padding: 0;
+    width: 0.95em;
+    height: 0.95em;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .info__btn:hover,
+  .info__btn:focus-visible { color: color-mix(in oklab, var(--accent) 75%, black); }
+  .info__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
+  .info__btn svg { width: 100%; height: 100%; fill: currentColor; }
+  .info__x { display: none; }
+  .info__btn[aria-expanded='true'] .info__i { display: none; }
+  .info__btn[aria-expanded='true'] .info__x { display: block; }
+
+  .info__pop {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0; /* уточняется скриптом, чтобы карточка не вылезала за экран */
+    z-index: 30;
+    display: block;
+    width: min(360px, calc(100vw - 32px));
+    padding: var(--s-3);
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 6px 28px rgb(0 0 0 / 0.16);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-align: left;
+    white-space: normal;
+    hyphens: manual;
+  }
+  .info__pop[hidden] { display: none; }
+  .info__pop :global(a) { color: inherit; text-decoration-color: var(--accent); }
+</style>
+
+<script>
+  const GAP = 16;
+
+  function place(root: HTMLElement) {
+    const pop = root.querySelector<HTMLElement>('[data-info-pop]')!;
+    const btn = root.querySelector<HTMLElement>('[data-info-btn]')!;
+    pop.style.left = '0px';
+    const b = btn.getBoundingClientRect();
+    const r = root.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    const vw = document.documentElement.clientWidth;
+    // Карточка уходит влево от иконки: правый край — у иконки, как на Arzamas.
+    let left = b.right + 8 - w;
+    left = Math.max(GAP, Math.min(left, vw - GAP - w));
+    pop.style.left = `${left - r.left}px`;
+  }
+
+  function close(root: HTMLElement) {
+    root.querySelector('[data-info-btn]')!.setAttribute('aria-expanded', 'false');
+    root.querySelector<HTMLElement>('[data-info-pop]')!.hidden = true;
+  }
+
+  function closeAll(except?: HTMLElement) {
+    document.querySelectorAll<HTMLElement>('[data-info]').forEach((el) => {
+      if (el !== except) close(el);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const btn = target.closest<HTMLElement>('[data-info-btn]');
+    if (btn) {
+      const root = btn.closest<HTMLElement>('[data-info]')!;
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      closeAll(root);
+      if (open) return close(root);
+      btn.setAttribute('aria-expanded', 'true');
+      root.querySelector<HTMLElement>('[data-info-pop]')!.hidden = false;
+      place(root);
+      return;
+    }
+    if (!target.closest('[data-info-pop]')) closeAll();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector<HTMLElement>('[data-info-btn][aria-expanded="true"]');
+    if (open) { closeAll(); open.focus(); }
+  });
+
+  window.addEventListener('resize', () => {
+    document.querySelectorAll<HTMLElement>('[data-info-btn][aria-expanded="true"]').forEach((b) =>
+      place(b.closest<HTMLElement>('[data-info]')!),
+    );
+  });
+</script>

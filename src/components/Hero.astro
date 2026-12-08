@@ -2,10 +2,11 @@
 // Обложка раздела в духе титульного листа книги: всё по центру, крупный серифный
 // заголовок, красный — только для номера раздела и линейки. Без картинок и орнаментов.
 interface Props {
-  period: string; // «2300 до н. э. — 500 н. э.»
-  num?: string;   // номер раздела словом: «первый»
+  title: string;
+  kicker?: string; // строка над заголовком: «Раздел первый»
+  period?: string; // «2300 до н. э. — 500 н. э.»
 }
-const { period, num = 'первый' } = Astro.props;
+const { title, kicker, period = '' } = Astro.props;
 const years = period.split('—').map((s) => {
   const m = s.trim().match(/^(\d+)\s*(.*)$/);
   return m ? { n: m[1], era: m[2] } : { n: s.trim(), era: '' };
@@ -14,16 +15,13 @@ const years = period.split('—').map((s) => {
 
 <section class="hero" data-hero>
   <div class="hero__page">
-    <p class="hero__kicker meta hero__cell">Раздел {num}</p>
+    {kicker && <p class="hero__kicker meta hero__cell">{kicker}</p>}
 
-    <h1 class="hero__title">
-      <span class="hero__line" data-hero-line><span class="hero__word">Герои</span></span>
-      <span class="hero__line" data-hero-line><span class="hero__word">и легенды</span></span>
-    </h1>
+    <h1 class="hero__title">{title}</h1>
 
     <span class="hero__rule hero__cell" aria-hidden="true"></span>
 
-    <p class="hero__period hero__cell" aria-label={period}>
+    {period && <p class="hero__period hero__cell" aria-label={period}>
       {years.map((y, i) => (
         <>
           {i > 0 && <span class="hero__dash" aria-hidden="true">—</span>}
@@ -33,7 +31,7 @@ const years = period.split('—').map((s) => {
           </span>
         </>
       ))}
-    </p>
+    </p>}
   </div>
 </section>
 
@@ -67,9 +65,9 @@ const years = period.split('—').map((s) => {
     line-height: 0.95;
     letter-spacing: -0.025em;
     font-variation-settings: 'opsz' 72;
+    max-width: 12ch;
+    text-wrap: balance;
   }
-  .hero__line { display: block; }
-  .hero__word { display: inline-block; }
 
   .hero__rule {
     display: block;

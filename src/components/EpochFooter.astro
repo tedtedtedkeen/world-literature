@@ -1,27 +1,31 @@
 ---
-import type { Epoch } from '../data/epochs';
+// Низ страницы: крупная ссылка на следующую страницу книги, маленькая — на предыдущую.
+import type { PageLink } from '../data/epochs';
+import { url } from '../lib/url';
 
 interface Props {
-  next: Epoch;
+  prev?: PageLink;
+  next?: PageLink;
 }
-const { next } = Astro.props;
+const { prev, next } = Astro.props;
 ---
 
-<a class="next" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/${next.slug}`} data-next>
-  <div class="grid next__grid">
-    <span class="next__label meta">Следующий раздел · {next.num} / 09</span>
-    <span class="next__period meta">{next.period}</span>
-    <span class="next__title">{next.title}</span>
-    <span class="next__arrow" aria-hidden="true">→</span>
-  </div>
-</a>
+{next && (
+  <a class="next" href={url(next.href)} data-next>
+    <div class="grid next__grid">
+      <span class="next__label meta">Дальше · {next.label}</span>
+      {next.period && <span class="next__period meta">{next.period}</span>}
+      <span class="next__title">{next.title}</span>
+      <span class="next__arrow" aria-hidden="true">→</span>
+    </div>
+  </a>
+)}
 
 <footer class="foot grid">
-  <span class="meta">Литература: от и до</span>
-  <span class="meta foot__mid">Черновая версия · {new Date().getFullYear()}</span>
-  <a class="meta" href="#top">Наверх ↑</a>
+  {prev ? <a class="meta foot__prev" href={url(prev.href)}>← {prev.title}</a> : <a class="meta foot__prev" href={url()}>Литература: от и до</a>}
+  <button class="meta foot__mid" type="button" data-menu-open>Оглавление</button>
+  <a class="meta foot__top" href="#top">Наверх ↑</a>
 </footer>
-
 <style>
   .next {
     display: block;
@@ -36,12 +40,12 @@ const { next } = Astro.props;
   .next__period { grid-column: 7 / span 6; justify-self: end; opacity: 0.7; }
   .next__title {
     grid-column: 1 / span 11;
-    font-family: var(--font-display);
-    font-weight: 800;
-    text-transform: uppercase;
-    font-size: clamp(56px, 11.5vw, 230px);
-    line-height: 0.84;
-    letter-spacing: -0.055em;
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: clamp(48px, 8vw, 150px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
     transition: transform 0.6s var(--ease-out), color 0.4s;
   }
   .next:hover .next__title { transform: translateX(1.5vw); color: var(--accent); }
@@ -61,9 +65,11 @@ const { next } = Astro.props;
     color: color-mix(in oklab, var(--paper) 60%, transparent);
     border-top: 1px solid color-mix(in oklab, var(--paper) 15%, transparent);
   }
-  .foot span:first-child { grid-column: 1 / span 4; }
-  .foot__mid { grid-column: 5 / span 4; text-align: center; }
-  .foot a { grid-column: 9 / span 4; justify-self: end; text-decoration: none; }
+  .foot a { text-decoration: none; }
+  .foot a:hover, .foot__mid:hover { color: var(--paper); }
+  .foot__prev { grid-column: 1 / span 4; }
+  .foot__mid { grid-column: 5 / span 4; justify-self: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .foot__top { grid-column: 9 / span 4; justify-self: end; }
 
   @media (max-width: 760px) {
     .next__period { grid-column: 1 / -1; justify-self: start; }
