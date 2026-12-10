@@ -1,0 +1,33 @@
+---
+// Заголовок раздела без номера главы (например, «Введение»). Левый край — по колонке текста.
+interface Props {
+  id: string;
+  kicker: string;
+  title: string;
+}
+const { id, kicker, title } = Astro.props;
+---
+
+<header class="shead grid flow-text" id={id}>
+  <div class="text-col">
+    <p class="shead__kicker meta">{kicker}</p>
+    <h2 class="shead__title">{title}</h2>
+  </div>
+</header>
+
+<style>
+  .shead { margin-top: var(--s-7); margin-bottom: var(--s-5); }
+  .shead__kicker { margin: 0 0 var(--s-2); color: var(--accent); }
+  .shead__title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: clamp(32px, 3.6vw, 56px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  @media (max-width: 640px) {
+    .shead { margin-top: var(--s-6); margin-bottom: var(--s-4); }
+  }
+</style>

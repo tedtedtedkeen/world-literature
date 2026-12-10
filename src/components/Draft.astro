@@ -1,0 +1,13 @@
+---
+// Черновые правки: видны только на тестовом сервере (npm run dev), в сборку для сайта не попадают.
+//   <Draft>…</Draft>       — новый текст, пока только на localhost
+//   <Draft live>…</Draft>  — текущая версия на сайте; удалить вместе с обёртками, когда черновик готов
+// Обёртка не добавляет своих тегов, поэтому стили (буквица и т. п.) работают как обычно.
+interface Props {
+  live?: boolean;
+}
+const { live = false } = Astro.props;
+const show = live ? !import.meta.env.DEV : import.meta.env.DEV;
+---
+
+{show && <slot />}

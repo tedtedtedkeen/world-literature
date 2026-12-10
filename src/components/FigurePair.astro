@@ -1,0 +1,45 @@
+---
+// Два фото одного предмета рядом (например, лицевая и обратная сторона таблички) с общей подписью.
+// Фото не обрезаются: ширина каждого пропорциональна его соотношению сторон, поэтому высоты равны.
+interface Shot { src: string; alt: string; w: number; h: number; }
+interface Props {
+  a: Shot;
+  b: Shot;
+  source: string;
+  links?: { href: string; label: string }[];
+}
+const { a, b, source, links = [] } = Astro.props;
+---
+
+<figure class="pair grid flow-inset">
+  <div class="pair__row text-col">
+    {[a, b].map((s) => (
+      <div class="pair__item" style={`flex: ${s.w / s.h} 1 0`}>
+        <img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" />
+      </div>
+    ))}
+  </div>
+  <figcaption class="pair__cap text-col">
+    <span class="pair__cap-text"><slot /></span>
+    <span class="pair__links">
+      <a class="meta" href={source} target="_blank" rel="noopener">Источник фото ↗</a>
+      {links.map((l) => <a class="meta" href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .pair__row { display: flex; gap: var(--s-2); align-items: flex-end; }
+  .pair__item { min-width: 0; line-height: 0; }
+  .pair__item img { display: block; width: 100%; height: auto; }
+  .pair__cap {
+    margin-top: var(--s-2);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .pair__cap-text { display: block; font-weight: 600; }
+  .pair__links { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-1); }
+  .pair__links a { color: var(--ink); text-decoration: none; }
+  .pair__links a:hover { color: var(--accent); }
+</style>
