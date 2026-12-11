@@ -29,7 +29,7 @@ const years = period.split('—').map((s) => {
           {i > 0 && <span class="hero__dash" aria-hidden="true">—</span>}
           <span class="hero__year">
             <b>{y.n}</b>
-            {y.era && <span class="hero__era serif-i">{y.era}</span>}
+            {y.era && <span class="hero__era">{y.era}</span>}
           </span>
         </>
       ))}
@@ -92,7 +92,8 @@ const years = period.split('—').map((s) => {
   }
   .hero__year { display: inline-flex; align-items: baseline; gap: 0.25em; white-space: nowrap; }
   .hero__year b { font-weight: 700; letter-spacing: -0.02em; }
-  .hero__era { font-size: 0.72em; color: var(--ink-soft); }
+  /* «до н. э.» — тем же шрифтом, что и год, только мельче (как на обложке главы) */
+  .hero__era { font-size: 0.5em; font-weight: 700; }
   .hero__dash { color: var(--accent); }
 
   /* Телефон и планшет: обложка по содержимому, а не на весь экран — без пустых полей сверху и снизу */

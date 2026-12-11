@@ -1,12 +1,12 @@
 ---
-// Обложка главы — «фото в центре»: широкая колонка по центру страницы.
-// Сверху название и номер главы, подзаголовок; в центре фото с подписью;
-// внизу одной строкой дата (слева) и место (справа). Текст — во всю ширину колонки,
-// фото — по центру в своих пропорциях, никогда не обрезается.
+// Обложка главы — «Титульный лист»: всё на одной центральной оси, как титул книги.
+// Сверху вниз: «Глава 01», название, автор, подзаголовок, фото с подписью,
+// внизу по центру — дата, под ней место. Фото в своих пропорциях, не обрезается.
 interface Props {
   id: string;
   num: string;
   title: string;
+  author?: string; // автор произведения — под названием; у «Энхедуаны» нет
   kicker: string;
   date: string;
   place: string;
@@ -18,19 +18,20 @@ interface Props {
   tone?: 'lapis' | 'night' | 'accent';
   draft?: boolean;
 }
-const { id, num, title, kicker, date, place, image, imageAlt, caption, source, credit = 'Источник фото', tone = 'lapis', draft = false } = Astro.props;
+const { id, num, title, author, kicker, date, place, image, imageAlt, caption, source, credit = 'Источник фото', tone = 'lapis', draft = false } = Astro.props;
 // Дата крупно: «≈ 2300» — цифрой, «до н. э.» — подписью рядом
 const dm = date.match(/^(≈?\s*[\d\s–—-]+)\s*(.*)$/);
 const dateBig = dm ? dm[1].trim() : date;
 const dateEra = dm ? dm[2] : '';
+// Короткие слова («о», «и», «на») не остаются в конце строки — неразрывный пробел после них
+const titleText = title.replace(/(?<=^|\s)([а-яё]{1,2}) /gi, '$1 ');
 ---
 
 <section class={`opener opener--${tone}`} id={id} data-chapter={title} data-opener>
   <div class="opener__col">
-    <div class="opener__head">
-      <h2 class="opener__title" data-split>{title}</h2>
-      <span class="opener__num" aria-hidden="true">{num}</span>
-    </div>
+    <p class="opener__num meta">Глава {num}</p>
+    <h2 class="opener__title" data-split>{titleText}</h2>
+    {author && <p class="opener__author meta">{author}</p>}
     <p class="opener__kicker serif-i" data-reveal>{kicker}</p>
 
     <figure class="opener__figure">
@@ -44,7 +45,7 @@ const dateEra = dm ? dm[2] : '';
     </figure>
 
     <p class="opener__when">
-      <span class="opener__date"><span class="opener__year">{dateBig}</span>{dateEra && <span class="opener__era serif-i"> {dateEra}</span>}</span>
+      <span class="opener__date"><span class="opener__year">{dateBig}</span>{dateEra && <span class="opener__era"> {dateEra}</span>}</span>
       <span class="opener__place meta">{place}</span>
     </p>
   </div>
@@ -60,54 +61,55 @@ const dateEra = dm ? dm[2] : '';
     overflow: clip;
   }
 
-  /* Широкая колонка по центру: текст — во всю её ширину, фото — по центру */
+  /* Одна ось: всё по центру колонки */
   .opener__col {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1000px;
     margin-inline: auto;
+    text-align: center;
   }
 
-  .opener__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--s-4);
+  .opener__num {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--accent);
   }
   .opener__title {
-    margin: 0;
-    min-width: 0;
+    margin: var(--s-2) 0 0;
     font-family: var(--font-title);
     font-weight: 700;
     font-variation-settings: 'opsz' 72;
-    font-size: clamp(34px, 5.2vw, 96px);
-    line-height: 0.98;
-    letter-spacing: -0.025em;
+    font-size: clamp(30px, 4.45vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
     text-wrap: balance;
     overflow-wrap: break-word;
     hyphens: manual;
   }
-  .opener__num {
-    flex: none;
-    font-family: var(--font-accent);
-    font-style: italic;
-    font-size: clamp(44px, 5vw, 96px);
-    line-height: 0.8;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--accent);
-  }
-
-  .opener__kicker {
+  /* Автор — шрифтом подписи под цитатой (Inter Tight капсом), только крупнее */
+  .opener__author {
     margin: var(--s-2) 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+  .opener__kicker {
+    max-width: 760px;
+    margin: var(--s-2) auto 0;
     text-wrap: balance;
-    font-size: clamp(24px, 2.4vw, 40px);
-    line-height: 1.1;
+    font-size: clamp(22px, 2.2vw, 32px);
+    line-height: 1.2;
   }
 
-  /* Фото по центру колонки; подпись — под фото, не шире его */
+  /* Фото по центру; подпись — под фото, по его левому краю, не шире его */
   .opener__figure {
     width: fit-content;
-    max-width: 100%;
-    margin: var(--s-4) auto 0;
+    max-width: min(100%, 820px);
+    margin: var(--s-5) auto 0;
+    text-align: left;
   }
   .opener__frame { line-height: 0; }
   .opener__frame img {
@@ -115,8 +117,8 @@ const dateEra = dm ? dm[2] : '';
     width: auto;
     height: auto;
     max-width: 100%;
-    /* обложка целиком помещается в экран: фото получает, что осталось от текста */
-    max-height: max(320px, calc(100svh - 480px));
+    /* фото крупно: до 820 px в ширину (рамка фигуры) и до 70% высоты экрана */
+    max-height: 70svh;
   }
   .opener__figure figcaption {
     display: flex;
@@ -129,12 +131,12 @@ const dateEra = dm ? dm[2] : '';
     margin-top: var(--s-2);
     color: var(--ink-soft);
     font-family: var(--font-display);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     line-height: 1.45;
     letter-spacing: 0.01em;
   }
-  .opener__cap { flex: 1 1 260px; max-width: 52ch; }
+  .opener__cap { flex: 1 1 280px; max-width: 500px; }
   .opener__credit {
     margin-left: auto;
     font-family: var(--font-title);
@@ -148,35 +150,42 @@ const dateEra = dm ? dm[2] : '';
   }
   .opener__credit:hover { color: var(--accent); }
 
-  /* Дата — у левого края колонки, место — у правого, одной строкой */
+  /* Дата и место — по центру под фото, место под датой */
   .opener__when {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--s-1) var(--s-3);
-    margin: var(--s-3) 0 0;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-2);        /* как от названия до автора */
+    margin: var(--s-5) 0 0; /* как от подзаголовка до фото */
   }
-  .opener__date { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.3em; }
+  .opener__date { display: flex; align-items: baseline; gap: 0 0.3em; white-space: nowrap; }
   .opener__year {
     font-family: var(--font-title);
     font-weight: 600;
     font-variation-settings: 'opsz' 72;
-    font-size: clamp(36px, 3.6vw, 64px);
+    font-size: clamp(32px, 3.2vw, 48px);
     line-height: 1;
     letter-spacing: -0.02em;
     color: var(--accent);
-    white-space: nowrap;
   }
-  .opener__era { font-size: clamp(18px, 1.5vw, 26px); line-height: 1; }
-  .opener__place { margin-left: auto; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--ink); }
+  /* «до н. э.» — тем же шрифтом, что и дата, только мельче */
+  .opener__era {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-variation-settings: 'opsz' 72;
+    font-size: clamp(18px, 1.5vw, 24px);
+    line-height: 1;
+    color: var(--accent);
+  }
+  .opener__place { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--ink); }
 
   @media (max-width: 900px) {
+    .opener__author { font-size: 12px; }
     .opener {
       margin-block: var(--s-6) var(--s-5);
       padding-block: var(--s-5);
     }
     .opener__figure { width: auto; }
-    .opener__frame img { max-height: 60svh; }
+    .opener__frame img { max-height: 60svh; margin-inline: auto; }
   }
 </style>
