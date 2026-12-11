@@ -1,7 +1,8 @@
 ---
-// Обложка главы: цветной экран, крупное название во всю ширину,
-// под ним — подзаголовок и фото. Фото никогда не обрезается: показываем кадр целиком
-// в его родных пропорциях, ограничивая только высоту.
+// Обложка главы — «фото в центре»: широкая колонка по центру страницы.
+// Сверху название и номер главы, подзаголовок; в центре фото с подписью;
+// внизу одной строкой дата (слева) и место (справа). Текст — во всю ширину колонки,
+// фото — по центру в своих пропорциях, никогда не обрезается.
 interface Props {
   id: string;
   num: string;
@@ -18,109 +19,95 @@ interface Props {
   draft?: boolean;
 }
 const { id, num, title, kicker, date, place, image, imageAlt, caption, source, credit = 'Источник фото', tone = 'lapis', draft = false } = Astro.props;
+// Дата крупно: «≈ 2300» — цифрой, «до н. э.» — подписью рядом
+const dm = date.match(/^(≈?\s*[\d\s–—-]+)\s*(.*)$/);
+const dateBig = dm ? dm[1].trim() : date;
+const dateEra = dm ? dm[2] : '';
 ---
 
 <section class={`opener opener--${tone}`} id={id} data-chapter={title} data-opener>
-  <div class="opener__inner">
-    <div class="opener__row meta">
-      <span>{place}</span>
-      <span>{date}</span>
+  <div class="opener__col">
+    <div class="opener__head">
+      <h2 class="opener__title" data-split>{title}</h2>
+      <span class="opener__num" aria-hidden="true">{num}</span>
     </div>
+    <p class="opener__kicker serif-i" data-reveal>{kicker}</p>
 
-    <h2 class="opener__title" data-split>{title}</h2>
+    <figure class="opener__figure">
+      <div class="opener__frame">
+        <img src={image} alt={imageAlt} loading="lazy" />
+      </div>
+      <figcaption>
+        <span class="opener__cap">{caption}</span>
+        <a class="opener__credit" href={source} target="_blank" rel="noopener">{credit} ↗</a>
+      </figcaption>
+    </figure>
 
-    <div class="opener__body">
-      <p class="opener__kicker serif-i" data-reveal>{kicker}</p>
-
-      <figure class="opener__figure">
-        <div class="opener__frame" data-parallax-frame>
-          <img src={image} alt={imageAlt} loading="lazy" />
-        </div>
-        <figcaption>
-          <span class="opener__cap">{caption}</span>
-          <a class="opener__credit" href={source} target="_blank" rel="noopener">{credit} ↗</a>
-        </figcaption>
-      </figure>
-    </div>
+    <p class="opener__when">
+      <span class="opener__date"><span class="opener__year">{dateBig}</span>{dateEra && <span class="opener__era serif-i"> {dateEra}</span>}</span>
+      <span class="opener__place meta">{place}</span>
+    </p>
   </div>
-
-  <div class="opener__num" aria-hidden="true">{num}</div>
 </section>
 
 <style>
   .opener {
-    position: relative;
-    min-height: 100svh;
     margin-block: var(--s-8) var(--s-7);
-    padding: var(--s-7) var(--gutter);
+    padding: var(--s-6) var(--gutter);
     /* Как шмуцтитул в книге: страница чуть темнее основной бумаги, чёрная печать */
     background: var(--paper-2);
     color: var(--ink);
     overflow: clip;
   }
 
-  .opener__inner {
-    position: relative;
-    z-index: 1;
-    max-width: var(--max);
+  /* Широкая колонка по центру: текст — во всю её ширину, фото — по центру */
+  .opener__col {
+    width: 100%;
+    max-width: 1200px;
     margin-inline: auto;
   }
 
-  .opener__row {
+  .opener__head {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 28px;
-    padding-top: 10px;
-    color: var(--accent);
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-4);
   }
-  .opener__draft {
-    padding: 2px 8px;
-    border-radius: 99px;
-    background: var(--paper);
-    color: var(--ink);
-  }
-
   .opener__title {
-    margin: 0.12em 0 0;
+    margin: 0;
+    min-width: 0;
     font-family: var(--font-title);
     font-weight: 700;
     font-variation-settings: 'opsz' 72;
-    /* Кегль умеренный, длинные названия переносятся по словам (не режутся и не вылезают) */
-    max-width: calc(100% - 16vw); /* справа место под контурную цифру главы */
-    font-size: clamp(30px, 6.4vw, 124px);
+    font-size: clamp(34px, 5.2vw, 96px);
     line-height: 0.98;
     letter-spacing: -0.025em;
     text-wrap: balance;
     overflow-wrap: break-word;
     hyphens: manual;
   }
-
-  /* Подзаголовок слева, фото справа; фото — в своих пропорциях */
-  .opener__body {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--gutter);
-    align-items: start;
-    margin-top: var(--s-5);
+  .opener__num {
+    flex: none;
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-size: clamp(44px, 5vw, 96px);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
   }
-  /* Подзаголовок — во всю ширину под заголовком, фото — ниже справа */
+
   .opener__kicker {
-    grid-column: 1 / -1;
-    margin: 0;
-    max-width: 46ch;
+    margin: var(--s-2) 0 0;
     text-wrap: balance;
-    font-size: clamp(28px, 3vw, 54px);
-    line-height: 1.04;
+    font-size: clamp(24px, 2.4vw, 40px);
+    line-height: 1.1;
   }
 
+  /* Фото по центру колонки; подпись — под фото, не шире его */
   .opener__figure {
-    grid-column: 2;
-    margin: 0;
-    justify-self: end;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    width: fit-content;
     max-width: 100%;
+    margin: var(--s-4) auto 0;
   }
   .opener__frame { line-height: 0; }
   .opener__frame img {
@@ -128,9 +115,9 @@ const { id, num, title, kicker, date, place, image, imageAlt, caption, source, c
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 50svh;
+    /* обложка целиком помещается в экран: фото получает, что осталось от текста */
+    max-height: max(320px, calc(100svh - 480px));
   }
-  /* Подпись слева, источник — у правого края фото */
   .opener__figure figcaption {
     display: flex;
     flex-wrap: wrap;
@@ -140,7 +127,6 @@ const { id, num, title, kicker, date, place, image, imageAlt, caption, source, c
     width: 0;
     min-width: 100%;
     margin-top: var(--s-2);
-    align-self: stretch;
     color: var(--ink-soft);
     font-family: var(--font-display);
     font-size: 12px;
@@ -162,47 +148,35 @@ const { id, num, title, kicker, date, place, image, imageAlt, caption, source, c
   }
   .opener__credit:hover { color: var(--accent); }
 
-  .opener__num {
-    position: absolute;
-    right: calc(var(--gutter) * 0.5);
-    top: -20px;
-    font-family: var(--font-accent);
-    font-style: italic;
-    font-size: clamp(140px, 20vw, 360px);
+  /* Дата — у левого края колонки, место — у правого, одной строкой */
+  .opener__when {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    margin: var(--s-3) 0 0;
+  }
+  .opener__date { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.3em; }
+  .opener__year {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-variation-settings: 'opsz' 72;
+    font-size: clamp(36px, 3.6vw, 64px);
     line-height: 1;
-    color: transparent;
-    -webkit-text-stroke: 1px color-mix(in oklab, var(--accent) 45%, transparent);
-    pointer-events: none;
-    z-index: 0;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    white-space: nowrap;
   }
+  .opener__era { font-size: clamp(18px, 1.5vw, 26px); line-height: 1; }
+  .opener__place { margin-left: auto; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--ink); }
 
-  @media (max-width: 900px) {
-    .opener__title { max-width: 100%; }
-    .opener__body { grid-template-columns: 1fr; }
-    .opener__figure { grid-column: 1; justify-self: stretch; align-items: flex-start; }
-    .opener__frame img { max-height: 60svh; }
-  }
-
-  /* Телефон и планшет: без принудительной высоты в экран (иначе под фото пустота),
-     контурная цифра — в потоке над строкой «место · дата», чтобы ни на что не наезжать. */
   @media (max-width: 900px) {
     .opener {
-      min-height: 0;
       margin-block: var(--s-6) var(--s-5);
-      display: flex;
-      flex-direction: column;
-      padding-block: var(--s-4) var(--s-5);
+      padding-block: var(--s-5);
     }
-    .opener__inner { width: 100%; }
-    .opener__num {
-      order: -1;
-      position: static;
-      align-self: flex-start;
-      margin: 0 0 var(--s-2) -0.04em;
-      font-size: 88px;
-      line-height: 0.9;
-    }
-    .opener__row { padding-top: 0; }
-    .opener__body { margin-top: var(--s-3); }
+    .opener__figure { width: auto; }
+    .opener__frame img { max-height: 60svh; }
   }
 </style>
