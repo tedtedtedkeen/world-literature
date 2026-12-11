@@ -92,7 +92,7 @@
     background: color-mix(in oklab, var(--night, #111) 60%, transparent);
     color: var(--paper);
     cursor: pointer;
-    transition: background 0.2s, color 0.2s, opacity 0.2s;
+    transition: background var(--t-hover) ease-out, color var(--t-hover) ease-out, opacity var(--t-hover) ease-out;
   }
   .lb__btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .lb__btn:hover:not(:disabled) { background: var(--paper); color: var(--ink); }
@@ -121,6 +121,7 @@
 </style>
 
 <script>
+  import { OPEN_MS, CLOSE_MS, EASE_OPEN, EASE_CLOSE, ms as dur } from '../scripts/timing';
   const dlg = document.querySelector<HTMLDialogElement>('[data-lb]');
   if (dlg) {
     const stage = dlg.querySelector<HTMLElement>('[data-lb-stage]')!;
@@ -187,18 +188,18 @@
       closing = false;
       show(Math.max(0, group.indexOf(img)));
       if (!dlg.open) dlg.showModal();
-      const ms = reduce() ? 1 : 200;
-      dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out' });
-      try { dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out', pseudoElement: '::backdrop' }); } catch {}
-      big.animate([{ scale: 0.96 }, { scale: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
+      const ms = dur(OPEN_MS);
+      dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: EASE_OPEN });
+      try { dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: EASE_OPEN, pseudoElement: '::backdrop' }); } catch {}
+      big.animate([{ scale: 0.96 }, { scale: 1 }], { duration: ms, easing: EASE_OPEN });
       window.dispatchEvent(new CustomEvent('lenis:stop'));
     };
     const close = () => {
       if (!dlg.open || closing) return;
       closing = true;
-      const ms = reduce() ? 1 : 150;
-      const a = dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in', fill: 'forwards' });
-      try { dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in', fill: 'forwards', pseudoElement: '::backdrop' }); } catch {}
+      const ms = dur(CLOSE_MS);
+      const a = dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: EASE_CLOSE, fill: 'forwards' });
+      try { dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: EASE_CLOSE, fill: 'forwards', pseudoElement: '::backdrop' }); } catch {}
       window.dispatchEvent(new CustomEvent('lenis:start'));
       a.finished.then(() => {
         dlg.close();

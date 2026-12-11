@@ -39,6 +39,7 @@
   --s-7: 96px;   /* текст ↔ цветной блок во всю ширину; внутренние поля цветного блока */
   --s-8: 128px;  /* начало новой главы */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-hover: 0.1s; /* ховеры у ссылок и кнопок; модалки и панели — 0.2 с (src/scripts/timing.ts) */
 }
 
 
@@ -167,6 +168,16 @@ article > :last-child:not(.flow-band) { margin-bottom: var(--s-8); }
 }
 @media (max-width: 640px) {
   .prose, .text-col, .text-start, .margin-note { grid-column: 1 / -1; }
+}
+
+/* ---------- Ховеры ---------- */
+/* Цвет и фон у ссылок и кнопок меняются плавно, за 0.1 с. :where — нулевая специфичность,
+   поэтому собственный transition компонента (сдвиг стрелки и т. п.) важнее. */
+:where(a, button, summary),
+:where(a, button, summary) :where(*) {
+  transition: color var(--t-hover) ease-out, background-color var(--t-hover) ease-out,
+    border-color var(--t-hover) ease-out, text-decoration-color var(--t-hover) ease-out,
+    opacity var(--t-hover) ease-out;
 }
 
 /* ---------- Анимации: исходные состояния ---------- */

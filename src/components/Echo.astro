@@ -37,7 +37,7 @@ const { gap, title, author, epoch, href = '#' } = Astro.props;
     border-radius: 22px;
     text-decoration: none;
     background: var(--paper);
-    transition: background 0.4s var(--ease-out), color 0.4s var(--ease-out);
+    transition: background var(--t-hover) ease-out, color var(--t-hover) ease-out;
   }
   .echo__card:hover { background: var(--ink); color: var(--paper); }
   .echo__label {

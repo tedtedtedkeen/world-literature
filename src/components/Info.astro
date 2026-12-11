@@ -41,7 +41,7 @@ const { label = 'Пояснение' } = Astro.props;
     background: none;
     color: var(--accent);
     cursor: pointer;
-    transition: color 0.15s;
+    transition: color var(--t-hover) ease-out;
   }
   .info__btn:hover,
   .info__btn:focus-visible { color: color-mix(in oklab, var(--accent) 75%, black); }

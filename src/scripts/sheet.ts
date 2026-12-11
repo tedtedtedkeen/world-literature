@@ -1,14 +1,11 @@
 // Выезжающая панель-модалка (<dialog>): «Произведения» справа, «Оглавление» слева.
 // Анимация — через Web Animations API, а не через CSS-переход по классу:
 // переход на только что открытом <dialog> браузер может пропустить, и панель появляется рывком.
-const EASE_IN = 'cubic-bezier(0.45, 0, 0.2, 1)'; // мягкий разгон и мягкое торможение
-const EASE_OUT = 'cubic-bezier(0.45, 0, 0.55, 1)';
-const OPEN_MS = 200;
-const CLOSE_MS = 150;
+// Скорость — общая для всех модалок и панелей (src/scripts/timing.ts).
+import { OPEN_MS, CLOSE_MS, EASE_OPEN as EASE_IN, EASE_CLOSE as EASE_OUT, reduceMotion as reduce } from './timing';
 
 export function sheet(dlg: HTMLDialogElement, panel: HTMLElement, side: 'left' | 'right') {
   const off = side === 'right' ? 'translateX(100%)' : 'translateX(-100%)';
-  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let running: Animation[] = [];
   let closing = false;
 

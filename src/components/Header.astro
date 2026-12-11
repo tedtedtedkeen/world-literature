@@ -97,7 +97,7 @@ const { current, epochNum, epochTitle, worksCount } = Astro.props;
     cursor: pointer;
   }
   .header__burger { display: grid; gap: 5px; width: 18px; }
-  .header__burger span { height: 1.5px; background: currentColor; transition: transform 0.25s; }
+  .header__burger span { height: 1.5px; background: currentColor; transition: transform var(--t-hover) ease-out; }
   .header__menu:hover .header__burger span:first-child { transform: translateX(3px); }
   .header__menu:hover { color: var(--accent); }
 
@@ -130,7 +130,7 @@ const { current, epochNum, epochTitle, worksCount } = Astro.props;
     background: transparent;
     cursor: pointer;
     text-decoration: none;
-    transition: background 0.25s, color 0.25s;
+    transition: background var(--t-hover) ease-out, color var(--t-hover) ease-out;
   }
   .header__works:hover { background: var(--ink); color: var(--paper); }
   .header__count {
