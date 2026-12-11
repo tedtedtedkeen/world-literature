@@ -69,7 +69,7 @@ const spaces = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Дизайн-система — Литература: от и до</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
   </head>
   <body>
     <header class="ds-top">
@@ -99,6 +99,14 @@ const spaces = [
               <span class="ds-muted">{use}</span>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section class="ds-wrap ds-block">
+        <h3>Иконка сайта</h3>
+        <p class="ds-muted">Чёрная «Л» Literata 700 на молочной бумаге и красная квадратная точка. Буква — кривыми из шрифта, не текстом. Файл <code>public/favicon.svg</code>; после замены поднять <code>?v=</code> в ссылке, иначе браузеры покажут старую.</p>
+        <div class="ds-favs">
+          {[96, 48, 32, 16].map((s) => <img src="/favicon.svg?v=2" width={s} height={s} alt="" data-nozoom />)}
         </div>
       </section>
 
@@ -393,4 +401,5 @@ const spaces = [
     .ds-space { grid-template-columns: 48px 1fr 48px; }
     .ds-space .ds-muted { grid-column: 1 / -1; }
   }
+  .ds-favs { display: flex; align-items: flex-end; gap: var(--s-3); margin-top: var(--s-2); }
 </style>
