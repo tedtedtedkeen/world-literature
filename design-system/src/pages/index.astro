@@ -1,0 +1,396 @@
+---
+// Дизайн-система «Литература: от и до». Живая страница: все компоненты — настоящие, из ../../src/components.
+// Поменяли компонент на сайте — здесь он меняется сам. Правила рядом с каждым компонентом — правьте прямо в этом файле.
+import '../../../src/styles/global.css';
+import Lightbox from '../../../src/components/Lightbox.astro';
+import Hero from '../../../src/components/Hero.astro';
+import SectionHead from '../../../src/components/SectionHead.astro';
+import ChapterOpener from '../../../src/components/ChapterOpener.astro';
+import Contents from '../../../src/components/Contents.astro';
+import Marquee from '../../../src/components/Marquee.astro';
+import EpochFooter from '../../../src/components/EpochFooter.astro';
+import Prose from '../../../src/components/Prose.astro';
+import Epigraph from '../../../src/components/Epigraph.astro';
+import Poem from '../../../src/components/Poem.astro';
+import Info from '../../../src/components/Info.astro';
+import Cite from '../../../src/components/Cite.astro';
+import SourceList from '../../../src/components/SourceList.astro';
+import Figure from '../../../src/components/Figure.astro';
+import FigureCard from '../../../src/components/FigureCard.astro';
+import WorksList from '../../../src/components/WorksList.astro';
+import { heroesWorks } from '../../../src/data/works-heroes';
+import { readingOrder } from '../../../src/data/epochs';
+import { img } from '../../../src/lib/img';
+
+const nav = [
+  ['osnovy', 'Основы'],
+  ['struktura', 'Структура страницы'],
+  ['tekst', 'Текст'],
+  ['foto', 'Фото'],
+  ['sluzhebnoe', 'Служебное'],
+  ['kontent', 'Правила контента'],
+];
+
+const colors = [
+  ['--paper', 'Бумага', 'Фон страницы'],
+  ['--paper-2', 'Бумага 2', 'Фон карточек-врезок'],
+  ['--ink', 'Чернила', 'Основной текст и линии'],
+  ['--ink-soft', 'Чернила мягкие', 'Подписи, второстепенный текст'],
+  ['--accent', 'Красный', 'Только акценты: номера, сноски, иконки, кикеры'],
+  ['--rule', 'Линейка', 'Тонкие разделители в списках'],
+];
+const fonts = [
+  ['--font-title', 'Literata', 'Заголовки, основной текст, сноски', 'Человечество на пороге письма'],
+  ['--font-display', 'Inter Tight', 'Подписи капсом, кнопки, служебные метки', 'ПРОТОКЛИНОПИСНАЯ ТАБЛИЧКА'],
+  ['--font-accent', 'Cormorant', 'Эпиграфы и курсивные акценты', 'Я заняла своё место в храмовом святилище'],
+];
+const type = [
+  ['Основной текст', 'Literata 17/26, обычное'],
+  ['Текст в карточке', 'Literata 15/24, обычное'],
+  ['Подпись под фото', '14/20, полужирное'],
+  ['Карточка сноски и подсказки', '15/22, белая'],
+  ['Кикер / метка', 'Inter Tight 11, капс, разрядка 0.08em'],
+];
+const spaces = [
+  ['--s-1', 8, 'подпись ↔ фото'],
+  ['--s-2', 16, 'внутри карточки'],
+  ['--s-3', 24, 'абзац ↔ абзац'],
+  ['--s-4', 32, ''],
+  ['--s-5', 48, ''],
+  ['--s-6', 64, 'текст ↔ вставка (фото, стихи, эпиграф, карточка)'],
+  ['--s-7', 96, 'текст ↔ цветной блок'],
+  ['--s-8', 128, 'начало новой главы'],
+];
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Дизайн-система — Литература: от и до</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="ds-top">
+      <a class="ds-brand" href="#top">Литература: <span class="serif-i">от и до</span> <span class="ds-tag">дизайн-система</span></a>
+      <nav class="ds-nav">{nav.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</nav>
+    </header>
+
+    <main id="top">
+      <section class="ds-intro ds-wrap">
+        <h1>Дизайн-система</h1>
+        <p>Все компоненты на этой странице — настоящие, это те же файлы, что работают на сайте. Если поменять компонент, он поменяется и здесь, и на сайте.</p>
+        <p class="ds-muted">Файл страницы: <code>design-system/src/pages/index.astro</code>. Компоненты: <code>src/components/</code>. Токены: <code>src/styles/global.css</code>. Правила для работы: <code>CLAUDE.md</code>.</p>
+      </section>
+
+      <!-- ============ ОСНОВЫ ============ -->
+      <h2 class="ds-h2 ds-wrap" id="osnovy">Основы</h2>
+
+      <section class="ds-wrap ds-block">
+        <h3>Цвет · «Титульный лист»</h3>
+        <p class="ds-muted">Молочная бумага, чёрная печать, красный — только для акцентов. Без цветных плашек поверх фото.</p>
+        <div class="ds-swatches">
+          {colors.map(([v, name, use]) => (
+            <div class="ds-sw">
+              <span class="ds-sw__chip" style={`background: var(${v})`}></span>
+              <b>{name}</b>
+              <code>{v}</code>
+              <span class="ds-muted">{use}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="ds-wrap ds-block">
+        <h3>Шрифты</h3>
+        <div class="ds-fonts">
+          {fonts.map(([v, name, use, sample]) => (
+            <div class="ds-font">
+              <span class="ds-font__sample" style={`font-family: var(${v})`}>{sample}</span>
+              <span><b>{name}</b> · <code>{v}</code></span>
+              <span class="ds-muted">{use}</span>
+            </div>
+          ))}
+        </div>
+        <h3 style="margin-top: var(--s-5)">Размеры текста</h3>
+        <ul class="ds-list">{type.map(([a, b]) => <li><b>{a}</b> — {b}</li>)}</ul>
+      </section>
+
+      <section class="ds-wrap ds-block">
+        <h3>Отступы</h3>
+        <p class="ds-muted">Шаг 8 px. Чем теснее связь между элементами, тем меньше отступ (закон близости, NN/g). На мобилке s-5…s-8 меньше: 40 / 48 / 64 / 96.</p>
+        <div class="ds-spaces">
+          {spaces.map(([v, px, use]) => (
+            <div class="ds-space"><code>{v}</code><span class="ds-space__bar" style={`width: ${px}px`}></span><span>{px} px</span><span class="ds-muted">{use}</span></div>
+          ))}
+        </div>
+      </section>
+
+      <section class="ds-wrap ds-block">
+        <h3>Сетка</h3>
+        <ul class="ds-list">
+          <li>12 колонок, поля <code>--gutter</code>, ширина до 1680 px.</li>
+          <li><b>Общий левый край у текста:</b> абзацы, стихи и заголовки начинаются с одной вертикали — колонка <code>.text-col</code> (колонки 4–9, до 660 px; ≤1100 px — 2–11; ≤640 px — во всю ширину).</li>
+          <li><b>Фото всегда по центру страницы.</b></li>
+          <li><b>Карточки-врезки — по центру страницы</b>, а не по левому краю текста.</li>
+          <li>Горизонтального скролла нет нигде, ни на одной ширине.</li>
+        </ul>
+      </section>
+
+      <!-- ============ СТРУКТУРА ============ -->
+      <h2 class="ds-h2 ds-wrap" id="struktura">Структура страницы</h2>
+
+      <div class="ds-label ds-wrap"><b>Hero</b> — обложка раздела <code>src/components/Hero.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li>Всё по центру, крупный заголовок Literata, красный — только номер раздела и линейка. Без картинок.</li>
+        <li>Короткие слова («и», «в», «на») не висят в конце строки — склеиваются со следующим автоматически.</li>
+      </ul></div>
+      <div class="ds-demo"><Hero title="Герои и легенды" kicker="Раздел первый" period="2300 до н. э. — 500 н. э." /></div>
+
+      <div class="ds-label ds-wrap"><b>Contents</b> — оглавление раздела под обложкой <code>Contents.astro</code></div>
+      <div class="ds-demo"><Contents groups={heroesWorks} /></div>
+
+      <div class="ds-label ds-wrap"><b>Marquee</b> — бегущая строка с названиями произведений <code>Marquee.astro</code></div>
+      <div class="ds-demo"><Marquee items={heroesWorks.flatMap((g) => g.works.map((w) => w.title)).slice(0, 8)} /></div>
+
+      <div class="ds-label ds-wrap"><b>SectionHead</b> — заголовок раздела без номера главы <code>SectionHead.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list"><li>Для «Введения» и подобных частей, которые не являются главой о произведении.</li></ul></div>
+      <div class="ds-demo"><SectionHead id="ds-vvedenie" kicker="Введение" title="Человечество на пороге письма" /></div>
+
+      <div class="ds-label ds-wrap"><b>ChapterOpener</b> — обложка главы <code>ChapterOpener.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li>Название главы — <b>полное название произведения</b>, без сокращений. Единственное исключение — «Энхедуана».</li>
+        <li>Фото не обрезается и без цветных наложений и параллакса.</li>
+        <li><code>draft</code> — метка «черновик» на обложке.</li>
+      </ul></div>
+      <div class="ds-demo">
+        <ChapterOpener
+          id="ds-enheduana"
+          num="01"
+          title="Энхедуана"
+          kicker="Первый автор, назвавший своё имя"
+          date="≈ 2300 до н. э."
+          place="Ур, Месопотамия"
+          image={img('enheduana-disk.jpg')}
+          imageAlt="Диск Энхедуаны"
+          caption="Диск Энхедуаны в музее археологии и антропологии при университете Пенсильвании, Филадельфия, США, 2015."
+          source="https://commons.wikimedia.org/wiki/File:Disk_of_Enheduanna.JPG"
+          credit="Wikimedia"
+          tone="lapis"
+        />
+      </div>
+
+      <div class="ds-label ds-wrap"><b>EpochFooter</b> — низ страницы, переход к следующему разделу <code>EpochFooter.astro</code></div>
+      <div class="ds-demo ds-demo--flush"><EpochFooter next={readingOrder[1]} prev={readingOrder[0]} /></div>
+
+      <!-- ============ ТЕКСТ ============ -->
+      <h2 class="ds-h2 ds-wrap" id="tekst">Текст</h2>
+
+      <div class="ds-label ds-wrap"><b>Prose</b> — колонка основного текста <code>Prose.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li>Literata 17/26. Между абзацами — 24 px.</li>
+        <li><code>dropcap</code> — красная буквица в первом абзаце главы. Не ставить, если абзац начинается с числа.</li>
+        <li>Слот <code>note</code> — заметка на полях. <b>Никогда никакой линии над заметкой на полях.</b></li>
+        <li>Без выдуманных заметок и «воды»: только текст автора.</li>
+      </ul></div>
+      <div class="ds-demo">
+        <Prose dropcap>
+          <p>Женщина в праздничном одеянии стоит в окружении прислужников. Вместе они совершают возлияние и молятся богу-покровителю. Женщину зовут Энхедуана: Эн в её имени означает — верховная жрица, хеду — орнамент, ана — небо. Она главная фигура в древнем городе Уре.</p>
+          <p>Город Ур находился на реке Евфрат, на территории современного Ирака. Около четырёх тысяч лет назад его завоевал царь Саргон — первый полководец, подчинивший себе север и юг Месопотамии.</p>
+        </Prose>
+      </div>
+
+      <div class="ds-label ds-wrap"><b>Info</b> — подсказка к слову <code>Info.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li>Красная иконка «i» сразу после слова, по клику — белая карточка. Крестик закрытия тоже красный.</li>
+        <li>Пишется без пробела: <code>слово&lt;Info&gt;текст&lt;/Info&gt;</code>. Ставится у первого упоминания слова.</li>
+      </ul></div>
+      <div class="ds-demo">
+        <Prose><p>Самым древним центром земледелия была Месопотамия<Info>Месопотамия с древнегреческого означает «место между двумя реками». Поэтому на русском часто можно услышать название Междуречье</Info> — территория от Таврических гор на северо-западе до Персидского залива на юго-востоке.</p></Prose>
+      </div>
+
+      <div class="ds-label ds-wrap"><b>Cite + SourceList</b> — сноска на источник и список источников <code>Cite.astro</code>, <code>SourceList.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li><b>В документе источник — текст в скобках целиком курсивом</b>: <i>(Автор, Название, год)</i>. Такой фрагмент всегда убирается из текста и превращается в сноску.</li>
+        <li>Красная надстрочная цифра Literata сразу после слова, до точки. По клику — белая карточка с источником, без заголовка.</li>
+        <li>Номера идут по порядку на странице и повторяются в списке «Источники» в конце страницы.</li>
+        <li>Курсив внутри фразы для выделения (например, <i>записывать</i>) — не источник, остаётся курсивом.</li>
+      </ul></div>
+      <div class="ds-demo">
+        <Prose><p>Около 3300 лет до нашей эры чиновники изобретают учёт, чтобы лучше следить за хозяйством<Cite>Владимир Емельянов, «Древний Шумер. Очерки культуры», раздел «Письменность и словесность», 2001</Cite>. Так появляется бухгалтерия.</p></Prose>
+        <SourceList />
+      </div>
+
+      <div class="ds-label ds-wrap"><b>Epigraph</b> — эпиграф главы <code>Epigraph.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list"><li>Большие красные кавычки: открывающая слева, закрывающая — сразу после последнего слова, тоже крупная.</li></ul></div>
+      <div class="ds-demo">
+        <Epigraph source="«Возвеличивание Инанны», Энхедуана" note="Около 2300 лет до нашей эры">
+          <p><strong>Я заняла своё место в храмовом святилище,</strong><br /><strong>Была верховной жрицей, я, Энхедуана</strong></p>
+        </Epigraph>
+      </div>
+
+      <div class="ds-label ds-wrap"><b>Poem</b> — стихотворный фрагмент <code>Poem.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li><b>Стихи сохраняют разбивку на строки.</b> Строфы — через пустую строку.</li>
+        <li>Всегда на бумажном фоне, без цветной подложки.</li>
+      </ul></div>
+      <div class="ds-demo">
+        <Poem title="Вступление поэмы" text={`
+Моя царица, услышав
+Твой клич боевой
+Враги опадают наземь.
+
+Спасаясь от песчаных бурь,
+Ужаса и величия
+Человечество собралось`} />
+      </div>
+
+      <!-- ============ ФОТО ============ -->
+      <h2 class="ds-h2 ds-wrap" id="foto">Фото</h2>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li><b>Фото всегда по центру страницы.</b></li>
+        <li><b>Только фото автора, никогда не обрезаются</b> — кадр целиком в родных пропорциях.</li>
+        <li>Без цветных наложений и параллакса.</li>
+        <li><b>Любое фото открывается по клику</b> почти во весь экран (Lightbox): затемнение, «−», «+», «×». Попробуйте на любом фото ниже.</li>
+        <li><b>Источник фото</b> — подпись слева, название источника курсивом Literata у правого края фото (<code>credit</code> + <code>source</code>). В документе он в конце подписи: <i>(The British Museum)</i> курсивом в скобках со ссылкой.</li>
+      </ul></div>
+
+      <div class="ds-label ds-wrap"><b>Figure</b> — фото в тексте <code>Figure.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list"><li>По центру страницы. Подпись полужирная, под фото по его левому краю, не шире фото и не длиннее 660 px. Высота фото — не больше ~68% экрана.</li></ul></div>
+      <div class="ds-demo">
+        <Figure src={img('mesopotamia-map.jpg')} alt="Карта Месопотамии и Плодородного полумесяца" source="https://kids.britannica.com/students/article/Mesopotamia/275801" credit="Encyclopedia Britannica">
+          Плодородный полумесяц — это земля от Египта до Месопотамии, которая в древние времена давала богатые урожаи.
+        </Figure>
+      </div>
+
+      <div class="ds-label ds-wrap"><b>FigureCard</b> — карточка-врезка с одним фото <code>FigureCard.astro</code></div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li><b>По центру страницы.</b> Ширина до 760 px, <code>wide</code> — до 960 px.</li>
+        <li>Текст 15/24, обычное начертание. Если абзацев несколько — первый серый (как «Дата и фотограф неизвестны.»).</li>
+        <li>Заголовок — Inter Tight 11 капсом.</li>
+      </ul></div>
+      <div class="ds-demo">
+        <FigureCard src={img('george-smith.jpg')} alt="Портрет Джорджа Смита" title="Портрет Джорджа Смита">
+          <p>Дата и фотограф неизвестны.</p>
+          <p>Когда Джордж Смит выступал с докладом о Всемирном потопе, многие христиане с радостью приняли его открытие за доказательство правоты библейского текста.</p>
+        </FigureCard>
+      </div>
+
+      <div class="ds-label ds-wrap"><b>FigureCard с каруселью</b> — несколько фото одного предмета</div>
+      <div class="ds-rules ds-wrap"><ul class="ds-list">
+        <li>Несколько фото одного предмета — карусель со стрелками, по порядку (сначала лицевая сторона, потом обратная), а не рядом.</li>
+        <li>Фото одного предмета — в одном масштабе.</li>
+      </ul></div>
+      <div class="ds-demo">
+        <FigureCard
+          wide
+          images={[
+            { src: img('barley-tablet-front.jpg'), alt: 'Табличка, лицевая сторона', label: 'Лицевая сторона' },
+            { src: img('barley-tablet-back.jpg'), alt: 'Табличка, обратная сторона', label: 'Обратная сторона' },
+          ]}
+          title="Протоклинописная табличка"
+          source="https://cdli.earth/artifacts/5393"
+          credit="Cuneiform Digital Library Initiative"
+        >
+          <p>Рабочий отчёт, от 3100 до 2900 лет до нашей эры, глина, стилус. Табличка написана протоклинописью — это вырезы, сделанные узкими линиями на передней стороне таблички.</p>
+        </FigureCard>
+      </div>
+
+      <!-- ============ СЛУЖЕБНОЕ ============ -->
+      <h2 class="ds-h2 ds-wrap" id="sluzhebnoe">Служебное</h2>
+
+      <section class="ds-wrap ds-block">
+        <h3>Draft — черновики</h3>
+        <ul class="ds-list">
+          <li><code>&lt;Draft&gt;…&lt;/Draft&gt;</code> — новый текст виден только на тестовом сервере, в сборку сайта не попадает.</li>
+          <li><code>&lt;Draft live&gt;…&lt;/Draft&gt;</code> — текущая версия на сайте; удаляется, когда черновик готов.</li>
+        </ul>
+        <h3 style="margin-top: var(--s-4)">Шапка, оглавление, список произведений</h3>
+        <ul class="ds-list">
+          <li><code>Header</code> — шапка: «Оглавление» и название слева, где мы сейчас — в центре, «Произведения» справа. На мобилке кнопка — «Список».</li>
+          <li><code>SiteMenu</code> — оглавление книги, выезжает слева. <code>WorksDrawer</code> — список произведений раздела, выезжает справа. Открытие 0.2 с, закрытие 0.15 с (<code>src/scripts/sheet.ts</code>).</li>
+          <li>Анимации — минимальные.</li>
+        </ul>
+        <h3 style="margin-top: var(--s-4)">Не используются сейчас</h3>
+        <p class="ds-muted"><code>ChapterRail</code>, <code>Echo</code>, <code>PullQuote</code>, <code>Scenes</code>, <code>Timeline</code> — лежат в <code>src/components</code>, на сайте не стоят.</p>
+      </section>
+
+      <div class="ds-label ds-wrap"><b>WorksList</b> — полный список произведений раздела, где главы ещё не написаны <code>WorksList.astro</code></div>
+      <div class="ds-demo"><WorksList groups={heroesWorks.slice(0, 1)} /></div>
+
+      <!-- ============ КОНТЕНТ ============ -->
+      <h2 class="ds-h2 ds-wrap" id="kontent">Правила контента</h2>
+      <section class="ds-wrap ds-block">
+        <ul class="ds-list">
+          <li>Источник правды — Google Doc автора. Текст переносится как написан, заметки автора на полях документа на сайт не идут.</li>
+          <li>Не «Междуречье», а «Месопотамия».</li>
+          <li>Названия глав — полные названия произведений (кроме «Энхедуана»).</li>
+          <li>Автор «Эпоса о Гильгамеше» — «Неизвестный автор».</li>
+          <li>Источники — сносками (см. Cite). Фото — только автора, без обрезки.</li>
+          <li>Без блока «Поддержать авторов».</li>
+        </ul>
+      </section>
+    </main>
+
+    <Lightbox />
+  </body>
+</html>
+
+<style is:global>
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-text); font-size: 17px; line-height: 26px; }
+  .ds-wrap { max-width: 1100px; margin-inline: auto; padding-inline: var(--gutter); }
+  .ds-top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;
+    padding: 14px var(--gutter);
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--font-display);
+    font-size: 13px;
+  }
+  .ds-brand { color: inherit; text-decoration: none; font-weight: 600; }
+  .ds-brand .serif-i { color: var(--accent); }
+  .ds-tag { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--paper); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .ds-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .ds-nav a { color: inherit; text-decoration: none; }
+  .ds-nav a:hover { color: var(--accent); }
+  .ds-intro { padding-block: var(--s-6) var(--s-4); }
+  .ds-intro h1 { margin: 0 0 var(--s-2); font-family: var(--font-title); font-size: clamp(40px, 6vw, 72px); line-height: 1; letter-spacing: -0.02em; }
+  .ds-intro p { max-width: 680px; margin: 0 0 var(--s-2); }
+  .ds-muted { color: var(--ink-soft); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.82em; padding: 1px 5px; border-radius: 4px; background: var(--paper-2); }
+  .ds-h2 {
+    margin-top: var(--s-8); margin-bottom: var(--s-4);
+    padding-top: var(--s-2);
+    border-top: 2px solid var(--ink);
+    font-family: var(--font-title); font-size: 40px; line-height: 1.1; letter-spacing: -0.02em;
+    scroll-margin-top: 70px;
+  }
+  .ds-block { margin-bottom: var(--s-6); }
+  .ds-block h3 { margin: 0 0 var(--s-1); font-family: var(--font-display); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .ds-list { margin: var(--s-1) 0 0; padding-left: 1.1em; font-size: 15px; line-height: 24px; }
+  .ds-list li { margin-bottom: 4px; }
+  .ds-label { margin-top: var(--s-6); font-family: var(--font-display); font-size: 15px; }
+  .ds-label b { font-size: 20px; margin-right: 6px; }
+  .ds-rules { margin-bottom: var(--s-2); }
+  .ds-demo {
+    margin-block: var(--s-2) var(--s-4);
+    padding-block: var(--s-2);
+    border-block: 1px dashed var(--rule);
+  }
+  .ds-demo--flush { padding-block: 0; }
+  .ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s-3); margin-top: var(--s-2); font-size: 14px; line-height: 20px; }
+  .ds-sw { display: flex; flex-direction: column; gap: 2px; }
+  .ds-sw__chip { height: 72px; margin-bottom: 6px; border: 1px solid var(--rule); }
+  .ds-fonts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin-top: var(--s-2); font-size: 14px; line-height: 20px; }
+  .ds-font { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--s-2); border-bottom: 1px solid var(--rule); }
+  .ds-font__sample { font-size: clamp(22px, 5vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
+  .ds-spaces { display: grid; gap: 8px; margin-top: var(--s-2); font-size: 14px; }
+  .ds-space { display: grid; grid-template-columns: 56px 140px 56px 1fr; align-items: center; gap: 12px; }
+  .ds-space__bar { height: 12px; background: var(--accent); }
+  @media (max-width: 640px) {
+    .ds-space { grid-template-columns: 48px 1fr 48px; }
+    .ds-space .ds-muted { grid-column: 1 / -1; }
+  }
+</style>

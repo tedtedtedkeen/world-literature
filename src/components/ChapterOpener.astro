@@ -13,10 +13,11 @@ interface Props {
   imageAlt: string;
   caption: string;
   source: string;
+  credit?: string; // название источника фото, справа под фото
   tone?: 'lapis' | 'night' | 'accent';
   draft?: boolean;
 }
-const { id, num, title, kicker, date, place, image, imageAlt, caption, source, tone = 'lapis', draft = false } = Astro.props;
+const { id, num, title, kicker, date, place, image, imageAlt, caption, source, credit = 'Источник фото', tone = 'lapis', draft = false } = Astro.props;
 ---
 
 <section class={`opener opener--${tone}`} id={id} data-chapter={title} data-opener>
@@ -36,7 +37,8 @@ const { id, num, title, kicker, date, place, image, imageAlt, caption, source, t
           <img src={image} alt={imageAlt} loading="lazy" />
         </div>
         <figcaption>
-          {caption} <a href={source} target="_blank" rel="noopener">Источник</a>
+          <span class="opener__cap">{caption}</span>
+          <a class="opener__credit" href={source} target="_blank" rel="noopener">{credit} ↗</a>
         </figcaption>
       </figure>
     </div>
@@ -128,9 +130,16 @@ const { id, num, title, kicker, date, place, image, imageAlt, caption, source, t
     max-width: 100%;
     max-height: 50svh;
   }
+  /* Подпись слева, источник — у правого края фото */
   .opener__figure figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    width: 0;
+    min-width: 100%;
     margin-top: var(--s-2);
-    max-width: 52ch;
     align-self: stretch;
     color: var(--ink-soft);
     font-family: var(--font-display);
@@ -139,7 +148,19 @@ const { id, num, title, kicker, date, place, image, imageAlt, caption, source, t
     line-height: 1.45;
     letter-spacing: 0.01em;
   }
-  .opener__figure figcaption a { color: inherit; }
+  .opener__cap { flex: 1 1 260px; max-width: 52ch; }
+  .opener__credit {
+    margin-left: auto;
+    font-family: var(--font-title);
+    font-style: italic;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .opener__credit:hover { color: var(--accent); }
 
   .opener__num {
     position: absolute;

@@ -1,37 +1,43 @@
 ---
-// Фото в тексте. Левый край фото и подписи — ровно там же, где начинается основной текст
-// (общая колонка .text-col / .text-start из global.css), чтобы сетка не скакала.
+// Фото в тексте. Фото всегда по центру страницы; подпись — под фото, по его левому краю и не шире него.
+// Под фото: подпись слева, источник (название коллекции, курсив, ссылка) — у правого края фото.
 // Фото никогда не обрезается: кадр целиком, в своих пропорциях, высота не больше ~68% экрана.
 interface Props {
   src: string;
   alt: string;
   source: string;
+  credit?: string; // название источника фото: «The British Museum», «Wikimedia»…
   layout?: 'bleed' | 'wide' | 'inset'; // оставлено для совместимости, на вёрстку больше не влияет
   tone?: 'none' | 'warm' | 'lapis';
   ratio?: string;
   label?: string;
 }
-const { src, alt, source, label } = Astro.props;
+const { src, alt, source, credit = 'Источник фото', label } = Astro.props;
 ---
 
 <figure class="fig grid flow-inset">
-  <div class="fig__frame text-start" data-parallax-frame>
-    <img src={src} alt={alt} loading="lazy" />
-    {label && <span class="fig__label meta">{label}</span>}
+  <div class="fig__box">
+    <div class="fig__frame">
+      <img src={src} alt={alt} loading="lazy" />
+      {label && <span class="fig__label meta">{label}</span>}
+    </div>
+    <figcaption class="fig__cap">
+      <span class="fig__cap-text"><slot /></span>
+      <a class="fig__credit" href={source} target="_blank" rel="noopener">{credit} ↗</a>
+    </figcaption>
   </div>
-  <figcaption class="fig__cap text-col">
-    <span class="fig__cap-text"><slot /></span>
-    <a class="fig__src meta" href={source} target="_blank" rel="noopener">Источник фото ↗</a>
-  </figcaption>
 </figure>
 
 <style>
-
-  .fig__frame {
-    position: relative;
-    justify-self: start;
+  /* Блок «фото + подпись» шириной с само фото, по центру страницы */
+  .fig__box {
+    grid-column: 2 / span 10;
+    justify-self: center;
     width: fit-content;
     max-width: 100%;
+  }
+  .fig__frame {
+    position: relative;
     line-height: 0;
   }
   .fig__frame img {
@@ -53,17 +59,31 @@ const { src, alt, source, label } = Astro.props;
   }
 
   .fig__cap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    width: 0;          /* подпись не раздвигает блок… */
+    min-width: 100%;   /* …и тянется ровно на ширину фото */
     margin-top: var(--s-2);
     font-size: 14px;
     line-height: 1.45;
     color: var(--ink-soft);
   }
-  .fig__cap-text { display: block; font-weight: 600; }
-  .fig__src {
-    display: inline-block;
-    margin-top: var(--s-1);
+  .fig__cap-text { flex: 1 1 320px; max-width: 660px; font-weight: 600; }
+  .fig__credit {
+    margin-left: auto; /* к правому краю фото; если не помещается — переносится под подпись, тоже вправо */
+    font-family: var(--font-title);
+    font-style: italic;
+    font-size: 13px;
     color: var(--ink);
     text-decoration: none;
+    white-space: nowrap;
   }
-  .fig__src:hover { color: var(--accent); }
+  .fig__credit:hover { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .fig__box { grid-column: 1 / -1; }
+  }
 </style>
