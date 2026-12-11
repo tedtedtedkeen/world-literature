@@ -61,14 +61,10 @@ const allLinks = links;
     <figcaption class="fcard__body">
       {title && <b class="fcard__title">{title}</b>}
       <slot />
-      {(source || allLinks.length > 0) && (
-        <span class="fcard__foot">
-          {allLinks.length > 0 && (
-            <span class="fcard__links">
-              {allLinks.map((l) => <a class="meta" href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
-            </span>
-          )}
-          {source && <a class="fcard__credit" href={source} target="_blank" rel="noopener">{credit ?? 'Источник фото'} ↗</a>}
+      {source && <a class="fcard__credit" href={source} target="_blank" rel="noopener">{credit ?? 'Источник фото'} ↗</a>}
+      {allLinks.length > 0 && (
+        <span class="fcard__links">
+          {allLinks.map((l) => <a class="meta" href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
         </span>
       )}
     </figcaption>
@@ -115,11 +111,10 @@ const allLinks = links;
   .fcard__body :global(p) { margin: 0 0 0.8em; font-weight: 400; }
   .fcard__body :global(p:first-of-type:not(:last-of-type)) { color: var(--ink-soft); } /* серая первая строка — только если абзацев несколько */
   .fcard__body :global(p:last-of-type) { margin-bottom: 0; }
-  /* Низ карточки: ссылки слева, источник фото курсивом — у правого края */
-  .fcard__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); }
-  .fcard__credit { margin-left: auto; font-family: var(--font-title); font-style: italic; font-size: 13px; color: var(--ink); text-decoration: none; }
+  /* Источник фото — в колонке текста, сразу под текстом, курсивом */
+  .fcard__credit { display: block; margin-top: var(--s-2); font-family: var(--font-title); font-style: italic; font-size: 13px; color: var(--ink); text-decoration: none; }
   .fcard__credit:hover { color: var(--accent); }
-  .fcard__links { display: flex; flex-direction: column; gap: var(--s-1); }
+  .fcard__links { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2); }
   .fcard__links a { color: var(--ink); text-decoration: none; }
   .fcard__links a:hover { color: var(--accent); }
 
