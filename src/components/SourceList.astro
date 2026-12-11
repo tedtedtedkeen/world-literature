@@ -1,0 +1,30 @@
+---
+// Список «Источники» в конце страницы: собирается из всех сносок <Cite> по порядку.
+// Если сносок на странице нет — блок не показывается.
+---
+
+<section class="sources grid flow-inset" data-sources hidden aria-labelledby="sources-title">
+  <div class="text-col">
+    <h2 class="sources__title meta" id="sources-title">Источники</h2>
+    <ol class="sources__list"></ol>
+  </div>
+</section>
+
+<style>
+  .sources__title { margin: 0 0 var(--s-2); color: var(--accent); }
+  .sources__list { list-style: none; margin: 0; padding: 0; }
+  .sources__list :global(li) {
+    display: grid;
+    grid-template-columns: 2em minmax(0, 1fr);
+    align-items: baseline;
+    padding: var(--s-1) 0;
+    font-family: var(--font-title);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .sources__list :global(.sources__n) { font-weight: 700; color: var(--accent); }
+</style>
+
+<script>
+  import '../scripts/cites';
+</script>

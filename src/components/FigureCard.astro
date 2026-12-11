@@ -1,31 +1,80 @@
 ---
 // Врезка-карточка: фото слева, рядом подпись и короткая история — отступление от основного рассказа.
-// Ширина и левый край — как у колонки текста. Фото не обрезается.
+// Карточка центрируется относительно страницы (не по левому краю текста). Фото не обрезается.
 //
 //   <FigureCard src={img('x.jpg')} alt="…" title="Портрет Джорджа Смита">
 //     <p>Дата и фотограф неизвестны.</p>
 //     <p>История…</p>
 //   </FigureCard>
+//
+// Несколько фото (например, две стороны таблички) — images={[{ src, alt, label }, …]}: карусель со стрелками.
+// wide — карточка шире. source / links — ссылки под текстом.
+// Любое фото открывается на весь экран по клику (src/components/Lightbox.astro).
+interface Shot { src: string; alt: string; label?: string; }
 interface Props {
-  src: string;
-  alt: string;
+  src?: string;
+  alt?: string;
+  images?: Shot[];
   title?: string; // короткая подпись капсом
+  wide?: boolean;
+  source?: string;
+  links?: { href: string; label: string }[];
 }
-const { src, alt, title } = Astro.props;
+const { src, alt = '', images, title, wide = false, source, links = [] } = Astro.props;
+const shots: Shot[] = images ?? (src ? [{ src, alt }] : []);
+const multi = shots.length > 1;
+const allLinks = [...(source ? [{ href: source, label: 'Источник фото' }] : []), ...links];
 ---
 
 <div class="fcard-row grid flow-inset">
-  <figure class="fcard text-col">
-    <img class="fcard__img" src={src} alt={alt} loading="lazy" />
+  <figure class={`fcard ${wide ? 'fcard--wide' : ''}`}>
+    {multi ? (
+      <div class="fcar" data-carousel>
+        <div class="fcar__view">
+          <div class="fcar__track" data-carousel-track data-gallery>
+            {shots.map((s, i) => (
+              <div class="fcar__slide" aria-hidden={i > 0 ? 'true' : undefined}>
+                <img class="fcard__img" src={s.src} alt={s.alt} loading="lazy" data-caption={s.label} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="fcar__bar">
+          <span class="fcar__label meta" aria-live="polite">
+            <span data-carousel-count>1 / {shots.length}</span>
+            {shots.map((s, i) => s.label && <span class="fcar__name" data-carousel-name hidden={i > 0}>{s.label}</span>)}
+          </span>
+          <span class="fcar__btns">
+            <button class="fcar__btn" type="button" data-carousel-prev aria-label="Предыдущее фото" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button class="fcar__btn" type="button" data-carousel-next aria-label="Следующее фото">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </span>
+        </div>
+      </div>
+    ) : (
+      shots.map((s) => <img class="fcard__img" src={s.src} alt={s.alt} loading="lazy" />)
+    )}
     <figcaption class="fcard__body">
       {title && <b class="fcard__title">{title}</b>}
       <slot />
+      {allLinks.length > 0 && (
+        <span class="fcard__links">
+          {allLinks.map((l) => <a class="meta" href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
+        </span>
+      )}
     </figcaption>
   </figure>
 </div>
 
 <style>
   .fcard {
+    grid-column: 1 / -1;
+    justify-self: center; /* по центру страницы */
+    width: 100%;
+    max-width: 760px;
     display: grid;
     grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
     gap: var(--s-3);
@@ -34,14 +83,18 @@ const { src, alt, title } = Astro.props;
     padding: var(--s-3);
     background: var(--paper-2);
   }
+  .fcard--wide {
+    max-width: 960px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
   .fcard__img {
     display: block;
     width: 100%;
     height: auto; /* кадр целиком */
   }
   .fcard__body {
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 24px; /* как основной текст, чуть мельче: врезка, но не теснится */
     color: var(--ink);
   }
   .fcard__title {
@@ -53,12 +106,84 @@ const { src, alt, title } = Astro.props;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .fcard__body :global(p) { margin: 0 0 0.8em; font-weight: 600; }
-  .fcard__body :global(p:first-of-type) { color: var(--ink-soft); }
-  .fcard__body :global(p:last-child) { margin-bottom: 0; }
+  .fcard__body :global(p) { margin: 0 0 0.8em; font-weight: 400; }
+  .fcard__body :global(p:first-of-type:not(:last-of-type)) { color: var(--ink-soft); } /* серая первая строка — только если абзацев несколько */
+  .fcard__body :global(p:last-of-type) { margin-bottom: 0; }
+  .fcard__links { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2); }
+  .fcard__links a { color: var(--ink); text-decoration: none; }
+  .fcard__links a:hover { color: var(--accent); }
+
+  /* Карусель */
+  .fcar__view { overflow: hidden; touch-action: pan-y; }
+  .fcar__track {
+    display: flex;
+    transition: transform 0.35s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  .fcar__slide { flex: 0 0 100%; min-width: 0; }
+  .fcar__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+  .fcar__label { display: flex; gap: var(--s-1); color: var(--ink-soft); }
+  .fcar__name { color: var(--ink); }
+  .fcar__btns { display: flex; gap: var(--s-1); }
+  .fcar__btn {
+    display: grid;
+    place-items: center;
+    width: 40px; height: 40px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, opacity 0.2s;
+  }
+  .fcar__btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .fcar__btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  .fcar__btn:disabled { opacity: 0.3; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .fcar__track { transition: none; } }
 
   @media (max-width: 640px) {
-    .fcard { grid-template-columns: minmax(0, 1fr); }
-    .fcard__img { max-width: 280px; }
+    .fcard, .fcard--wide { grid-template-columns: minmax(0, 1fr); }
+    .fcard > .fcard__img { max-width: 280px; }
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((car) => {
+    const track = car.querySelector<HTMLElement>('[data-carousel-track]')!;
+    const slides = [...track.children] as HTMLElement[];
+    const prev = car.querySelector<HTMLButtonElement>('[data-carousel-prev]')!;
+    const next = car.querySelector<HTMLButtonElement>('[data-carousel-next]')!;
+    const count = car.querySelector('[data-carousel-count]')!;
+    const names = [...car.querySelectorAll<HTMLElement>('[data-carousel-name]')];
+    let i = 0;
+    const go = (n: number) => {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      track.style.transform = `translateX(${-i * 100}%)`;
+      slides.forEach((s, k) => s.toggleAttribute('aria-hidden', k !== i));
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+      count.textContent = `${i + 1} / ${slides.length}`;
+      names.forEach((el, k) => (el.hidden = k !== i));
+    };
+    prev.addEventListener('click', () => go(i - 1));
+    next.addEventListener('click', () => go(i + 1));
+
+    // Свайп пальцем
+    let x0: number | null = null;
+    const view = car.querySelector<HTMLElement>('.fcar__view')!;
+    view.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+    view.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+    });
+    view.addEventListener('pointercancel', () => (x0 = null));
+  });
+</script>

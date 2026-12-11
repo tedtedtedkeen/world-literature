@@ -1,0 +1,70 @@
+---
+// Сноска на источник: красная надстрочная цифра (Literata), по клику — карточка с источником.
+// Номера идут по порядку на странице и повторяются в списке «Источники» (SourceList.astro).
+// В документе источник пишется в скобках курсивом: (*Автор, «Название», год*) → <Cite>.
+// Использование в MDX — сразу после слова, без пробела, до точки:
+//   следить за хозяйством<Cite>Владимир Емельянов, «Древний Шумер. Очерки культуры», 2001</Cite>.
+---
+
+<span class="cite" data-info data-cite><button
+    class="cite__btn"
+    type="button"
+    aria-expanded="false"
+    aria-label="Источник"
+    data-info-btn
+  ><sup class="cite__n" data-cite-n></sup></button><span class="cite__pop" role="note" hidden data-info-pop
+    ><span class="cite__text" data-cite-text><slot /></span></span
+></span>
+
+<style>
+  .cite { position: relative; display: inline; white-space: nowrap; }
+  .cite__btn {
+    display: inline;
+    padding: 0 0.05em;
+    margin-left: 0.04em;
+    border: 0;
+    background: none;
+    font: inherit;
+    line-height: 0;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .cite__n {
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: 0.72em;
+    line-height: 0;
+    font-variant-numeric: lining-nums;
+    transition: color 0.15s;
+  }
+  .cite__btn:hover .cite__n,
+  .cite__btn[aria-expanded='true'] .cite__n { color: color-mix(in oklab, var(--accent) 70%, black); }
+  .cite__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+  .cite__pop {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    display: block;
+    width: min(360px, calc(100vw - 32px));
+    padding: var(--s-3);
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 6px 28px rgb(0 0 0 / 0.16);
+    font-family: var(--font-title);
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    hyphens: manual;
+  }
+  .cite__pop[hidden] { display: none; }
+</style>
+
+<script>
+  import '../scripts/popover';
+  import '../scripts/cites';
+</script>
