@@ -25,7 +25,7 @@ const marqueeItems = heroesWorks.flatMap((g) => g.works.map((w) => w.title));
   <WorksDrawer epochTitle={epoch.title} groups={heroesWorks} count={heroesWorksCount} />
 
   <main>
-    <Hero title={epoch.title} kicker={`Раздел ${epoch.numWord}`} period={epoch.period} />
+    <Hero title={epoch.title} period={epoch.period} />
     <Contents groups={heroesWorks} />
     <Marquee items={marqueeItems} />
 
