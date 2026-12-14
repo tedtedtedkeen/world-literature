@@ -11,7 +11,7 @@ export interface Epoch {
 }
 
 export const epochs: Epoch[] = [
-  { num: '01', numWord: 'первый', slug: 'geroi-i-legendy', title: 'Герои и легенды', period: '2300 до н. э. — 500 н. э.' },
+  { num: '01', numWord: 'первый', slug: 'bogi-i-monstry', title: 'Боги и монстры', period: '2300 до н. э. — 500 н. э.' },
   { num: '02', numWord: 'второй', slug: 'srednie-veka', title: 'Средние века', period: '500 — 1300' },
   { num: '03', numWord: 'третий', slug: 'vozrozhdenie', title: 'Возрождение', period: 'XIV — XVI века' },
   { num: '04', numWord: 'четвёртый', slug: 'prosveshchenie', title: 'Просвещение', period: 'XVII — XVIII века' },
@@ -24,7 +24,7 @@ export const epochs: Epoch[] = [
 
 /** Списки произведений по эпохам */
 export function worksOf(slug: string): WorkGroup[] {
-  return slug === 'geroi-i-legendy' ? heroesWorks : worksByEpoch[slug] ?? [];
+  return slug === 'bogi-i-monstry' ? heroesWorks : worksByEpoch[slug] ?? [];
 }
 export function countWorks(groups: WorkGroup[]): number {
   return groups.reduce((n, g) => n + g.works.length, 0);

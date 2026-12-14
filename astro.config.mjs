@@ -7,4 +7,6 @@ export default defineConfig({
   site: 'https://tedtedtedkeen.github.io',
   base: '/world-literature',
   integrations: [mdx()],
+  // Раздел переименован: «Герои и легенды» → «Боги и монстры». Старый адрес ведёт на новый.
+  redirects: { '/geroi-i-legendy': '/world-literature/bogi-i-monstry' },
 });

@@ -57,7 +57,9 @@ const { label = 'Пояснение' } = Astro.props;
     left: 0; /* уточняется скриптом, чтобы карточка не вылезала за экран */
     z-index: 30;
     display: block;
-    width: min(360px, calc(100vw - 32px));
+    /* ширина по тексту, но не шире 360 px и экрана */
+    width: max-content;
+    max-width: min(360px, calc(100vw - 32px));
     padding: var(--s-3);
     background: #fff;
     color: var(--ink);

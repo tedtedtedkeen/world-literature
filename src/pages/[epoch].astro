@@ -9,7 +9,7 @@ import { epochs, worksOf, countWorks, neighbours } from '../data/epochs';
 
 export function getStaticPaths() {
   return epochs
-    .filter((e) => e.slug !== 'geroi-i-legendy') // у «Героев и легенд» своя страница
+    .filter((e) => e.slug !== 'bogi-i-monstry') // у «Богов и монстров» своя страница
     .map((e) => ({ params: { epoch: e.slug }, props: { epoch: e } }));
 }
 
