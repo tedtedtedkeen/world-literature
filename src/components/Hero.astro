@@ -1,22 +1,14 @@
 ---
-// «Киноварь»: общая обложка книги, предисловия и разделов.
+// Обложка раздела в духе титульного листа книги: всё по центру, крупный серифный
+// заголовок, красный — только для номера раздела и линейки. Без картинок и орнаментов.
 interface Props {
   title: string;
+  kicker?: string; // строка над заголовком: «Раздел первый»
   period?: string; // «2300 до н. э. — 500 н. э.»
 }
-const { title, period = '' } = Astro.props;
+const { title, kicker, period = '' } = Astro.props;
 // Короткие слова (и, в, на…) не висят в конце строки: склеиваем их со следующим неразрывным пробелом.
 const titleText = title.replace(/(?<=^|[\s ])([А-Яа-яЁёA-Za-z]{1,2})\s+/g, '$1 ');
-const words = titleText.split(' ');
-const possibleBreaks = words.slice(1).map((_, i) => {
-  const start = words.slice(0, i + 1).join(' ');
-  return { start, end: words.slice(i + 1).join(' ') };
-});
-const titleBreak = possibleBreaks.find(({ start }) => start.endsWith(':'))
-  ?? possibleBreaks.reduce<(typeof possibleBreaks)[number] | undefined>((best, current) => {
-    const imbalance = ({ start, end }: (typeof possibleBreaks)[number]) => Math.abs(start.length - end.length);
-    return !best || imbalance(current) < imbalance(best) ? current : best;
-  }, undefined);
 const years = period.split('—').map((s) => {
   const m = s.trim().match(/^(\d+)\s*(.*)$/);
   return m ? { n: m[1], era: m[2] } : { n: s.trim(), era: '' };
@@ -25,9 +17,11 @@ const years = period.split('—').map((s) => {
 
 <section class="hero" data-hero>
   <div class="hero__page">
-    <h1 class="hero__title">
-      {titleBreak ? <>{titleBreak.start}{' '}<em>{titleBreak.end}</em></> : titleText}
-    </h1>
+    {kicker && <p class="hero__kicker meta hero__cell">{kicker}</p>}
+
+    <h1 class="hero__title">{titleText}</h1>
+
+    <span class="hero__rule hero__cell" aria-hidden="true"></span>
 
     {period && <p class="hero__period hero__cell" aria-label={period}>
       {years.map((y, i) => (
@@ -45,78 +39,74 @@ const years = period.split('—').map((s) => {
 
 <style>
   .hero {
-    --cover-red: #952e25;
-    --cover-ink: #fff8ea;
-    position: relative;
     min-height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: calc(60px + var(--s-6)) clamp(34px, 7vw, 112px) var(--s-6);
-    background: linear-gradient(to bottom, var(--paper) 0 60px, #7e231d 60px 70px, var(--cover-red) 70px);
-    color: var(--cover-ink);
+    padding: 96px var(--gutter) var(--s-7);
     text-align: center;
   }
-
-  .hero::before, .hero::after {
-    content: '';
-    position: absolute;
-    inset: 92px var(--gutter) var(--s-3);
-    border: 1px solid #d68d77;
-    pointer-events: none;
-  }
-  .hero::after {
-    inset: 98px calc(var(--gutter) + 6px) calc(var(--s-3) + 6px);
-    border-color: #bb6657;
-  }
   .hero__page {
-    width: 100%;
-    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
+
+  .hero__kicker {
+    margin: 0 0 var(--s-5);
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: 0.22em;
+  }
+
   .hero__title {
-    max-width: 1000px;
-    margin: 0 auto;
+    margin: 0;
     font-family: var(--font-title);
     font-weight: 700;
-    font-size: clamp(40px, min(8vw, 15svh), 132px);
-    line-height: 0.96;
-    letter-spacing: -0.055em;
+    font-size: clamp(52px, min(9vw, 17svh), 172px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
     font-variation-settings: 'opsz' 72;
-    overflow-wrap: break-word;
+    max-width: 12ch;
     text-wrap: balance;
   }
-  .hero__title em {
+
+  .hero__rule {
     display: block;
-    font-family: var(--font-accent);
-    font-size: 1.11em;
-    font-weight: 600;
-    letter-spacing: -0.045em;
+    width: 72px;
+    height: 2px;
+    margin: var(--s-6) 0 var(--s-5);
+    background: var(--accent);
   }
+
   .hero__period {
-    margin: var(--s-5) 0 0;
+    margin: 0;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     align-items: baseline;
-    gap: 0.15em 0.45em;
+    gap: 0 0.4em;
     font-family: var(--font-title);
-    font-size: clamp(18px, 3vw, 34px);
-    line-height: 1.3;
+    font-size: clamp(28px, 3.4vw, 60px);
+    line-height: 1.1;
   }
-  .hero__year { max-width: 100%; }
+  .hero__year { display: inline-flex; align-items: baseline; gap: 0.25em; white-space: nowrap; }
   .hero__year b { font-weight: 700; letter-spacing: -0.02em; }
-  .hero__era { margin-inline-start: 0.25em; font-size: 0.57em; font-weight: 700; }
+  /* «до н. э.» — тем же шрифтом, что и год, только мельче (как на обложке главы) */
+  .hero__era { font-size: 0.5em; font-weight: 700; }
+  .hero__dash { color: var(--accent); }
 
+  /* Телефон и планшет: обложка по содержимому, а не на весь экран — без пустых полей сверху и снизу */
   @media (max-width: 900px) {
     .hero {
       min-height: 0;
-      padding-block: calc(60px + var(--s-6)) var(--s-6);
+      padding: calc(60px + var(--s-6)) var(--gutter) var(--s-6);
     }
-    .hero__period { margin-top: var(--s-3); }
+    .hero__kicker { margin-bottom: var(--s-3); }
+    .hero__rule { margin: var(--s-4) 0 var(--s-3); }
   }
+  /* Узкий телефон: длинное слово («Предисловие», «Литература:») целиком влезает в ширину */
   @media (max-width: 480px) {
-    .hero__title { font-size: min(48px, 10vw); }
-    .hero::before { inset-inline: 13px; }
-    .hero::after { inset-inline: 18px; }
+    .hero__title { font-size: min(52px, 11.5vw); max-width: 100%; }
   }
 </style>

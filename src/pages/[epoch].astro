@@ -23,7 +23,7 @@ const { prev, next } = neighbours(epoch.slug);
   <Header current={epoch.slug} epochNum={epoch.num} epochTitle={epoch.title} />
 
   <main>
-    <Hero title={epoch.title} period={epoch.period} />
+    <Hero title={epoch.title} kicker={`Раздел ${epoch.numWord}`} period={epoch.period} />
     {countWorks(groups) > 0 && <WorksList groups={groups} />}
   </main>
 
